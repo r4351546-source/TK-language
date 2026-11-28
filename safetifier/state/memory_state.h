@@ -10,6 +10,17 @@
 using AllocationId = uint64_t;
 using VariableId = uint64_t;
 
+enum class FreeResult
+{
+    FREED,
+    UNKNOWN_ALLOCATION,
+    DOUBLE_FREE,
+    MAYBE_FREED,
+    NOT_HEAP,
+    UNKNOWN_STATE
+};
+
+
 enum class AllocationState
 {
     LIVE,
@@ -73,20 +84,12 @@ struct MemoryState
     return id;
 }
 
-    void freeAllocation(AllocationId id)
-    {
-        auto it = allocations.find(id);
-
-        if (it == allocations.end())
-            return;
-
-        it->second.state = AllocationState::FREED;
-        it->second.owner = 0;
-    }
+    FreeResult freeAllocation(AllocationId id);
 
     void setNullPointer(VariableId variable);
     bool copyPointer(VariableId destination, VariableId source);
     bool bindPointer(VariableId variable, AllocationId allocation);
+    PointerState getPointerState(VariableId variable) const;
     const PointerInfo *getPointer(VariableId variable) const;
 };
 

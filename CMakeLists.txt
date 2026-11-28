@@ -23,6 +23,9 @@ add_executable(tklc
     semantic/symboltable/smb.cxx
     semantic/symbol/symbol.cxx
     semantic/Type/type.cxx
+    safetifier/state/pointer.cpp
+    safetifier/state/allocation.cxx
+
     
 )
 
