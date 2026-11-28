@@ -42,6 +42,14 @@ bool analyzer::isBool(Type type) const
 }
 
 
+bool analyzer::isVoid(Type type) const
+{
+    return type.kind == typekind::VOID &&
+           !type.isPtr &&
+           !type.isRef;
+}
+
+
 bool analyzer::isNumeric(Type type) const
 {
     type = type.valueType();
@@ -115,7 +123,7 @@ bool analyzer::analyzeStatement(const stmt& statement)
         Type conditionType =
             analyzeExpression(*ifNode->condition);
 
-        if (conditionType.kind != typekind::BOOL)
+        if (!isBool(conditionType))
         {
             reportError("If condition must be bool");
             valid = false;
@@ -151,7 +159,7 @@ bool analyzer::analyzeStatement(const stmt& statement)
         Type conditionType =
             analyzeExpression(*whileNode->condition);
 
-        if (conditionType.kind != typekind::BOOL)
+        if (!isBool(conditionType))
         {
             reportError("While condition must be bool");
             valid = false;
@@ -187,7 +195,7 @@ bool analyzer::analyzeStatement(const stmt& statement)
             Type conditionType =
                 analyzeExpression(*forNode->condition);
 
-            if (conditionType.kind != typekind::BOOL)
+            if (!isBool(conditionType))
             {
                 reportError("For condition must be bool");
                 valid = false;
@@ -297,18 +305,22 @@ bool analyzer::analyzeStatement(const stmt& statement)
         symbol* found =
             symbols.lookup(variable->name.lexeme);
 
-        if (
-            found &&
-            found->kind == symbolKind::VARIABLE &&
-            found->scopeDepth > 0
-        )
-        {
-            reportError(
-                "Cannot return reference to local variable"
-            );
+        if (found && found->kind != symbolKind::FUNCTION)
+    {
+    const unsigned long referentDepth =
+        found->type.isRef
+            ? found->referentScopeDepth
+            : found->scopeDepth;
 
-            return false;
-        }
+    if (referentDepth > 0)
+    {
+        reportError(
+            "Cannot return reference to local variable"
+        );
+
+        return false;
+    }
+    }
     }
     }
 
@@ -515,11 +527,10 @@ Type analyzer::analyzeExpression(const Expr& expression)
         {
             case tokenType::MINUS:
             {
-                if (operand.kind == typekind::INTEGER ||
-                    operand.kind == typekind::FLOAT)
-                {
-                    return operand;
+                if (isNumeric(operand)) {
+                    return operand.valueType();
                 }
+        
 
                 reportError(
                     "Unary '-' requires a numeric operand"
@@ -530,8 +541,9 @@ Type analyzer::analyzeExpression(const Expr& expression)
 
             case tokenType::NOT:
             {
-                if (operand.kind == typekind::BOOL)
+                if (isBool(operand)) {
                     return Type{ typekind::BOOL };
+                }
 
                 reportError(
                     "Logical '!' requires a bool operand"
@@ -698,8 +710,7 @@ Type analyzer::analyzeExpression(const Expr& expression)
             case tokenType::AND:
             case tokenType::OR:
             {
-                if (left.kind != typekind::BOOL ||
-                    right.kind != typekind::BOOL)
+                if (!isBool(left) || !isBool(right))
                 {
                     reportError(
                         "Logical operator requires bool operands"
@@ -907,18 +918,40 @@ if (const auto* assignment =
                 continue;
             }
 
-            if (i < count &&
-                !tktype::isCompatible(
-                    function->parameterTypes[i],
-                    argumentType
-                ))
-            {
-                reportError(
-                    "function argument type mismatch in: " + name
-                );
 
-                valid = false;
+
+
+            if (i < count) {
+            const Type parameterType =
+            function->parameterTypes[i];
+
+            bool compatible = false;
+
+            if (parameterType.isRef)
+            {
+            compatible = isLValue(*call->arguments[i]) &&
+            tktype::isCompatible(
+                parameterType.valueType(),
+                argumentType.valueType()
+            );
             }
+        else {
+        compatible = tktype::isCompatible(
+            parameterType,
+            argumentType
+        );
+        }
+
+        if (!compatible)
+        {
+        reportError(
+            "function argument type mismatch in: " + name
+        );
+
+        valid = false;
+        }
+        }
+
         }
 
         if (!valid)
@@ -969,7 +1002,8 @@ bool analyzer::analyzeFunction(const fnstmt& function)
         Type parameterType = resolvetype(parameter.type);
 
         if (parameterType.kind == typekind::INVALID ||
-            parameterType.kind == typekind::VOID)
+        isVoid(parameterType)
+        )
         {
             reportError(
                 "Invalid parameter type in function: " + name
@@ -1065,9 +1099,9 @@ bool analyzer::analyzeFunction(const fnstmt& function)
         }
     }
 
-        if (returnType.kind != typekind::VOID)
-{
-    bool definitelyReturns = false;
+        if (!isVoid(returnType))
+        {
+        bool definitelyReturns = false;
 
     for (const auto& statement : function.body)
     {
@@ -1196,6 +1230,16 @@ bool analyzer::analyzeVariable(
         return false;
     }
 
+    if (variableType.isRef && !variable.initializer) {
+    reportError(
+        "Reference variable requires an initializer: " + name
+    );
+
+    return false;
+    }
+
+
+
     if (variable.isHeapAllocated)
     {
         if (
@@ -1319,7 +1363,7 @@ if (const auto* targetVariable =
     Type expectedType = variableType.valueType();
     Type actualType = initializerType.valueType();
 
-    if (expectedType != actualType)
+    if (!tktype::isCompatible(expectedType, actualType))
     {
         reportError(
             "Variable initialization type mismatch: expected " +

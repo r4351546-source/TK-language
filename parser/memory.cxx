@@ -44,29 +44,7 @@ stmtptr parser::heapAllocationDeclaration()
     return declaration;
 }
 
-stmtptr parser::heapAllocationDeclaration()
-{
-    typeinfo allocatedType = parseType();
 
-    token name = consume(tokenType::IDENTIFIER);
-
-    consume(tokenType::ASSIGN);
-
-    ExprPtr initializer = expression();
-
-    consume(tokenType::semicolon);
-
-    auto declaration =
-        std::make_unique<varDeclStmt>();
-
-    declaration->type = allocatedType;
-    declaration->name = name;
-    declaration->initializer = std::move(initializer);
-
-    declaration->isHeapAllocated = true;
-
-    return declaration;
-}
 
 
 
