@@ -56,29 +56,22 @@ struct MemoryState
 
     AllocationId nextAllocationId = 1;
 
-    AllocationId createAllocation(VariableId owner)
+    AllocationId createAllocation()
     {
-        const AllocationId id = nextAllocationId++;
+    const AllocationId id = nextAllocationId++;
 
-        allocations.emplace(
+    allocations.emplace(
+        id,
+        AllocationInfo{
             id,
-            AllocationInfo{
-                id,
-                AllocationState::LIVE,
-                owner,
-                true
-            }
-        );
+            AllocationState::LIVE,
+            0,
+            true
+        }
+    );
 
-        PointerInfo pointer;
-
-        pointer.state = PointerState::VALID;
-        pointer.targets.insert(id);
-
-        pointers[owner] = pointer;
-
-        return id;
-    }
+    return id;
+}
 
     void freeAllocation(AllocationId id)
     {
@@ -90,5 +83,10 @@ struct MemoryState
         it->second.state = AllocationState::FREED;
         it->second.owner = 0;
     }
+
+    void setNullPointer(VariableId variable);
+    bool copyPointer(VariableId destination, VariableId source);
+    bool bindPointer(VariableId variable, AllocationId allocation);
+    const PointerInfo *getPointer(VariableId variable) const;
 };
 
