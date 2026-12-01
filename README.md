@@ -1,4 +1,4 @@
-TK-Language
+# TK-Language
 
 TK-Language is a programming language and compiler developed as part of the Toolchain Kit Initiative (TKI).
 
@@ -68,6 +68,7 @@ Resource macros:
 - "#thread" — controls thread usage.
 
 Example:
+----
 
 fn int add() {
     stat int a = 0;
@@ -85,6 +86,7 @@ limits add() {
     #stack 256;
     #recursion 500;
 }
+----
 
 The goal is to give developers direct control over resource consumption without requiring external monitoring systems.
 
@@ -99,6 +101,7 @@ It introduces special phases:
 - "#end" — the end of function execution.
 
 Example:
+----
 
 int add() {
     int x = 0;
@@ -111,6 +114,7 @@ int add() {
         return x;
     }
 }
+----
 
 Temp is intended to provide additional control over function behavior and its lifecycle.
 
@@ -128,6 +132,7 @@ Core concepts:
 - Objects can contain data and functions.
 
 Example:
+----
 
 use tklib::ios;
 use tklib::string;
@@ -159,6 +164,7 @@ fn int main() {
 
     return 0;
 }
+----
 
 ODS is intended to provide a different way of organizing program logic and data, with an emphasis on flexibility, safety, and efficient responsibility distribution.
 
