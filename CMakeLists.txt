@@ -25,6 +25,7 @@ add_executable(tklc
     semantic/Type/type.cxx
     safetifier/state/pointer.cpp
     safetifier/state/allocation.cxx
+    safetifier/state/memory_state_merging.cpp
 
     
 )
