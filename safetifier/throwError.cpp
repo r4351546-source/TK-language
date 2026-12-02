@@ -23,6 +23,6 @@ std::string diagnostics_engine::formatMessage(status_code type) {
 
 void diagnostics_engine::throwError(status_code type, const std::string& message) {
     std::cerr << message << std::endl;
-    std::cerr << "Error type: " << formatMessage(type) << std::endl;
+    std::cerr << formatMessage(type) << std::endl;
 }
 
