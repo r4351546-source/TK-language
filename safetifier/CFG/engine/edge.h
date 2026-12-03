@@ -1,11 +1,27 @@
 #pragma once
 #include "cfg.hxx"
 
-struct edge {
-    std::unique_ptr<basic_block> from;
-    std::unique_ptr<basic_block> to;
+namespace cfg {
 
-    bool normal;
-    bool true_branch;
-    bool false_branch;
+using blockId = uint32_t;
+using edgeId = uint32_t;
+
+enum class edge_type {
+    NORMAL,
+    TRUE_BRANCH,
+    FALSE_BRANCH
 };
+
+
+
+struct edge {
+    cfg::edgeId id;
+
+    cfg::blockId from;
+    cfg::blockId to;
+
+    cfg::edge_type type;
+};
+
+}
+
