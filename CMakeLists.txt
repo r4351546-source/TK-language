@@ -26,7 +26,7 @@ add_executable(tklc
     safetifier/state/pointer.cpp
     safetifier/state/allocation.cxx
     safetifier/state/memory_state_merging.cpp
-
+    safetifier/CFG/analysis/dataflow.cxx
     
 )
 
