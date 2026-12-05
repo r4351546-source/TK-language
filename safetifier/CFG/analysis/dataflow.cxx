@@ -199,3 +199,88 @@ if (graph.blocks.empty())
     return entryIt->id;
 
 }
+
+std::vector<cfg::blockId> dataflowAnalysis::ExitBlocks(
+    const cfg::control_flow_graph &graph
+    ) {
+        if (graph.blocks.empty())
+        {
+            throw std::logic_error(
+            "CFG: cannot get exit blocks from empty graph"
+            );
+        }
+
+    std::vector<cfg::blockId> exitBlocks;
+
+    for (const auto& block : graph.blocks)
+    {
+        if (block.successors.empty())
+        {
+            exitBlocks.push_back(block.id);
+        }
+    }
+
+    return exitBlocks;
+}
+
+
+std::vector<cfg::blockId> dataflowAnalysis::getReachableBlocks(
+    const cfg::control_flow_graph& graph,
+    cfg::blockId entry
+)
+{
+    
+    auto entryIt = std::find_if(
+        graph.blocks.begin(),
+        graph.blocks.end(),
+        [entry](const cfg::basic_block& block)
+        {
+            return block.id == entry;
+        }
+    );
+
+    if (entryIt == graph.blocks.end())
+    {
+        throw std::out_of_range(
+            "CFG: entry block does not exist"
+        );
+    }
+
+    std::vector<cfg::blockId> reachable;
+
+    
+    std::queue<cfg::blockId> queue;
+    
+
+    
+    std::unordered_set<cfg::blockId> visited;
+
+    
+    visited.insert(entry);
+    queue.push(entry);
+
+    
+    while (!queue.empty())
+    {
+        cfg::blockId current = queue.front();
+        queue.pop();
+
+        
+        reachable.push_back(current);
+
+        
+        std::vector<cfg::blockId> successors =
+            getSuccessors(graph, current);
+
+        for (cfg::blockId successor : successors)
+        {
+            if (visited.insert(successor).second)
+            {
+                queue.push(successor);
+            }
+        }
+    }
+
+    return reachable;
+}
+

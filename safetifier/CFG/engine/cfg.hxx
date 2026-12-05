@@ -47,6 +47,7 @@ struct worklist {
 
 }
 
+
 inline cfg::blockId cfg::worklist::pop() {
     if (queue.empty()) {
         throw std::runtime_error("Worklist is empty");
