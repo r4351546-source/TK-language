@@ -284,3 +284,44 @@ std::vector<cfg::blockId> dataflowAnalysis::getReachableBlocks(
     return reachable;
 }
 
+
+
+std::vector<cfg::blockId> dataflowAnalysis::reversePostOrder(
+    const cfg::control_flow_graph &graph,
+    cfg::blockId entry
+) {
+    auto entryIt = std::find_if(
+        graph.blocks.begin(),
+        graph.blocks.end(),
+        [entry](const cfg::basic_block& block)
+        {
+            return block.id == entry;
+        }
+    );
+
+    if (entryIt == graph.blocks.end()) {
+        throw std::out_of_range("CFG: entry block does not exist");
+    }
+
+    std::unordered_set<cfg::blockId> visited;
+    std::vector<cfg::blockId> postOrder;
+
+    auto visit = [&](auto&& self, cfg::blockId current) -> void {
+        if (!visited.insert(current).second) {
+            return;
+        }
+
+        for (cfg::blockId successor : getSuccessors(graph, current)) {
+            self(self, successor);
+        }
+        postOrder.push_back(current);
+    };
+
+    visit(visit, entry);
+
+    std::reverse(postOrder.begin(), postOrder.end());
+    return postOrder;
+}
+
+
+

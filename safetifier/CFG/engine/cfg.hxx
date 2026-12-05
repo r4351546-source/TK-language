@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-#include <vector> 
+#include <unordered_map> 
 #include <optional>
 #include <queue>
 #include <unordered_set>
@@ -17,7 +17,7 @@ namespace cfg {
 };
 
 struct analysis_state {
-    std::vector<block_memory_state> blocks;
+    std::unordered_map<blockId, block_memory_state> blocks;
 };
 
 
@@ -35,6 +35,7 @@ struct control_flow_graph {
 
     std::vector<basic_block> blocks;
     std::vector<edge> edges;
+    analysis_state analysis;
 };
 
 struct worklist {
