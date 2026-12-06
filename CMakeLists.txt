@@ -28,6 +28,7 @@ add_executable(tklc
     safetifier/state/memory_state_merging.cpp
     safetifier/CFG/analysis/dataflow/dataflow.cxx
     safetifier/CFG/analysis/dataflow/dataflowstate.cxx
+    safetifier/CFG/analysis/dataflow/transferFunctions.cxx
     
 )
 
