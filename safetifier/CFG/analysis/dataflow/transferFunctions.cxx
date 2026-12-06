@@ -1,4 +1,6 @@
 #include "safetifier/CFG/analysis/cfg.h"
+#include <algorithm>
+#include <stdexcept>
 
 
 MemoryState dataflowAnalysis::transferInstruction(
@@ -156,4 +158,95 @@ MemoryState dataflowAnalysis::transferInstruction(
 
     return nextState;
 }
+
+
+
+MemoryState dataflowAnalysis::transferBlock(
+    const cfg::control_flow_graph& graph,
+    const cfg::basic_block& block,
+    const MemoryState& state
+)
+{
+    if (graph.function == nullptr)
+    {
+        throw std::logic_error(
+            "Dataflow: CFG has no associated IR function"
+        );
+    }
+
+    auto blockIt = std::find_if(
+        graph.blocks.begin(),
+        graph.blocks.end(),
+        [&block](const cfg::basic_block& current)
+        {
+            return current.id == block.id;
+        }
+    );
+
+    if (blockIt == graph.blocks.end())
+    {
+        throw std::out_of_range(
+            "Dataflow: basic block does not exist in CFG"
+        );
+    }
+
+    if (block.id >= graph.function->blocks.size())
+    {
+        throw std::out_of_range(
+            "Dataflow: CFG block ID has no corresponding IR block"
+        );
+    }
+
+    const BasicBlock& irBlock =
+        graph.function->blocks[block.id];
+
+
+    MemoryState currentState = cloneState(state);
+
+    for (const IRInstruction& instruction : irBlock.instructions)
+    {
+        currentState = transferInstruction(
+            instruction,
+            currentState
+        );
+    }
+
+    return currentState;
+}
+
+
+
+MemoryState dataflowAnalysis::transferAllocation(
+    const IRInstruction& instruction,
+    const MemoryState& state
+)
+{
+    MemoryState nextState = cloneState(state);
+
+    if (instruction.opcode != IRcode::ALLOC)
+        return nextState;
+
+    if (!instruction.result.has_value())
+        return nextState;
+
+    const IRValue& result = instruction.result.value();
+
+    if (result.type != IRType::PTR)
+        return nextState;
+
+    AllocationId allocationId = nextState.createAllocation();
+
+    if (!nextState.bindPointer(result.id, allocationId))
+        return nextState;
+
+    auto allocation = nextState.allocations.find(allocationId);
+
+    if (allocation != nextState.allocations.end())
+        allocation->second.owner = result.id;
+
+    return nextState;
+}
+
+
+
 

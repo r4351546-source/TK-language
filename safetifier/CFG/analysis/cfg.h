@@ -63,8 +63,9 @@ class dataflowAnalysis {
         const MemoryState& state);
 
     MemoryState transferBlock(
-        const cfg::basic_block& block,
-        const MemoryState& state
+    const cfg::control_flow_graph& graph,
+    const cfg::basic_block& block,
+    const MemoryState& state
     );
 
     MemoryState transferAllocation(
