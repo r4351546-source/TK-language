@@ -138,3 +138,59 @@ void dataflowAnalysis::setExitState(
 }
 
 
+
+MemoryState dataflowAnalysis::cloneState(const MemoryState &state)
+{
+    return MemoryState(state);
+}
+
+
+
+bool dataflowAnalysis::stateEqual(
+    const MemoryState& state1,
+    const MemoryState& state2
+)
+{
+    if (state1.nextAllocationId != state2.nextAllocationId)
+        return false;
+
+    if (state1.allocations.size() != state2.allocations.size())
+        return false;
+
+    for (const auto& [id, allocation1] : state1.allocations)
+    {
+        const auto it = state2.allocations.find(id);
+
+        if (it == state2.allocations.end())
+            return false;
+
+        const AllocationInfo& allocation2 = it->second;
+
+        if (allocation1.id != allocation2.id ||
+            allocation1.state != allocation2.state ||
+            allocation1.owner != allocation2.owner ||
+            allocation1.isHeap != allocation2.isHeap)
+            return false;
+    }
+
+    if (state1.pointers.size() != state2.pointers.size())
+        return false;
+
+    for (const auto& [variable, pointer1] : state1.pointers)
+    {
+        const auto it = state2.pointers.find(variable);
+
+        if (it == state2.pointers.end())
+            return false;
+
+        const PointerInfo& pointer2 = it->second;
+
+        if (pointer1.state != pointer2.state ||
+            pointer1.mayBeNull != pointer2.mayBeNull ||
+            pointer1.targets != pointer2.targets)
+            return false;
+    }
+
+    return true;
+}
+
