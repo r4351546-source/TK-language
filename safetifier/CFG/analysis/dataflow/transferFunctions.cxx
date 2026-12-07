@@ -249,4 +249,138 @@ MemoryState dataflowAnalysis::transferAllocation(
 
 
 
+MemoryState dataflowAnalysis::transferDeallocation(
+    const IRInstruction& instruction,
+    const MemoryState& state
+)
+{
+    MemoryState newState = state;
+
+    if (instruction.opcode != IRcode::FREE)
+        return newState;
+
+    if (instruction.operands.size() != 1)
+        return newState;
+
+    const IRValue& pointerValue =
+        instruction.operands[0];
+
+    if (pointerValue.type != IRType::PTR)
+        return newState;
+
+    const VariableId pointerID = pointerValue.id;
+
+    const PointerInfo* pointer =
+        state.getPointer(pointerID);
+
+    if (!pointer)
+        return newState;
+
+    
+    if (
+        pointer->state == PointerState::NULLPTR &&
+        pointer->targets.empty()
+    )
+    {
+        return newState;
+    }
+
+    
+    if (pointer->targets.empty())
+        return newState;
+
+    
+    if (pointer->targets.size() == 1)
+    {
+        const AllocationId allocationID =
+            *pointer->targets.begin();
+
+        
+        if (pointer->mayBeNull)
+        {
+            auto allocation =
+                newState.allocations.find(allocationID);
+
+            if (allocation != newState.allocations.end())
+            {
+                if (
+                    allocation->second.state ==
+                    AllocationState::LIVE
+                )
+                {
+                    allocation->second.state =
+                        AllocationState::MAYBE_FREED;
+                }
+            }
+
+            return newState;
+        }
+
+        newState.freeAllocation(allocationID);
+
+        return newState;
+    }
+
+    for (AllocationId allocationID : pointer->targets)
+    {
+        auto allocation =
+            newState.allocations.find(allocationID);
+
+        if (allocation == newState.allocations.end())
+            continue;
+
+        AllocationInfo& info = allocation->second;
+
+        if (info.state == AllocationState::LIVE)
+        {
+            info.state = AllocationState::MAYBE_FREED;
+        }
+    }
+
+    return newState;
+}
+
+
+MemoryState dataflowAnalysis::transferAssignment(
+    const IRInstruction& instruction,
+    const MemoryState& state
+)
+{
+    MemoryState newState = state;
+
+    if (instruction.opcode != IRcode::STORE)
+        return newState;
+
+    if (instruction.operands.size() != 2)
+        return newState;
+
+    const IRValue& destination = instruction.operands[0];
+    const IRValue& source = instruction.operands[1];
+
+    //only track pointer assignments
+    if (
+        destination.type != IRType::PTR ||
+        source.type != IRType::PTR
+    )
+    {
+        return newState;
+    }
+
+    const VariableId destinationID = destination.id;
+    const VariableId sourceID = source.id;
+
+    //self assignment not change the state
+    if (destinationID == sourceID)
+        return newState;
+
+    //remove stale information about the destination
+    newState.pointers.erase(destinationID);
+
+    //copy the source pointer information
+    newState.copyPointer(destinationID, sourceID);
+
+    return newState;
+}
+
+
 
