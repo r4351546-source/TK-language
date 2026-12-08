@@ -1,6 +1,7 @@
 #include "safetifier/CFG/analysis/cfg.h"
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 
 MemoryState dataflowAnalysis::transferInstruction(
@@ -383,4 +384,107 @@ MemoryState dataflowAnalysis::transferAssignment(
 }
 
 
+MemoryState dataflowAnalysis::transferPointerAssignment(
+    const IRInstruction& instruction,
+    const MemoryState& state
+) {
+    MemoryState newState = state;
+
+    // Validate destination.
+    if (!instruction.result.has_value())
+        return newState;
+
+    const IRValue& destination = *instruction.result;
+
+    if (destination.type != IRType::PTR)
+        return newState;
+
+
+    // Pointer assignment requires exactly one source.
+    if (instruction.operands.size() != 1)
+        return newState;
+
+    const IRValue& source = instruction.operands[0];
+
+    if (source.type != IRType::PTR)
+        return newState;
+
+
+    const VariableId destinationId = destination.id;
+    const VariableId sourceId = source.id;
+
+
+    //self assignment
+    if (destinationId == sourceId)
+        return newState;
+
+
+    //copy pointer information.
+    if (!newState.copyPointer(destinationId, sourceId))
+    {
+        //source is not tracked
+        //do not preserve an outdated destination state
+        PointerInfo unknownPointer;
+
+        unknownPointer.state = PointerState::UNKNOWN;
+
+        newState.pointers.insert_or_assign(
+            destinationId,
+            std::move(unknownPointer)
+        );
+    }
+
+
+    return newState;
+}
+
+
+MemoryState dataflowAnalysis::transferReference(
+    const IRInstruction& instruction,
+    const MemoryState& state
+) {
+    MemoryState newState = state;
+
+    
+    if (!instruction.result.has_value())
+        return newState;
+
+    const IRValue& destination = *instruction.result;
+
+    if (destination.type != IRType::PTR)
+        return newState;
+
+
+    if (instruction.operands.size() != 1)
+        return newState;
+
+    const IRValue& source = instruction.operands[0];
+
+    if (source.type != IRType::PTR)
+        return newState;
+
+
+    const VariableId destinationId = destination.id;
+    const VariableId sourceId = source.id;
+
+
+    if (destinationId == sourceId)
+        return newState;
+
+
+    if (!newState.copyPointer(destinationId, sourceId))
+    {
+        PointerInfo unknownReference;
+
+        unknownReference.state = PointerState::UNKNOWN;
+
+        newState.pointers.insert_or_assign(
+            destinationId,
+            std::move(unknownReference)
+        );
+    }
+
+
+    return newState;
+}
 
