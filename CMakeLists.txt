@@ -10,19 +10,30 @@ project(tklc
 
 add_executable(tklc
 
+    # source loader for reading source files
     file/source_loader.cxx
 
+    # IR
     ir/allocfree.cxx
     ir/ir.cxx
+
+    # lexer
     lexer/lexer.cxx
+
+    #parser
     parser/memory.cxx
     
+    # get file source
     file/file.cxx
+    # parser
     parser/parser.cxx
+    # semantic analysis
     semantic/analyzer/analyzer.cxx
     semantic/symboltable/smb.cxx
     semantic/symbol/symbol.cxx
     semantic/Type/type.cxx
+
+    # safetifier
     safetifier/state/pointer.cpp
     safetifier/state/allocation.cxx
     safetifier/state/memory_state_merging.cpp

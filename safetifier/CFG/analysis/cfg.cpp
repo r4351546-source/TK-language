@@ -171,5 +171,51 @@ void cfgBuild::buildEdges(
 }
 
 
+cfg::control_flow_graph cfgBuild::build(
+    const IRFunction* function
+) {
+    if (!function) {
+        throw std::invalid_argument(
+            "CFG: function is nullptr"
+        );
+    }
+
+    if (function->blocks.empty()) {
+        throw std::logic_error(
+            "CFG: function has no BasicBlocks"
+        );
+    }
+
+    if (function->blocks.size() >
+        std::numeric_limits<cfg::blockId>::max()) {
+        throw std::overflow_error(
+            "CFG: maximum block ID reached"
+        );
+    }
+
+    cfg::control_flow_graph graph;
+
+    // Привязуємо IRFunction
+    graph.function = function;
+
+    //перший блок це точка входу
+    graph.entry = 0;
+
+    //створюємо CFG BasicBlocks
+    graph.blocks.reserve(function->blocks.size());
+
+    for (size_t i = 0; i < function->blocks.size(); ++i) {
+        graph.blocks.push_back({
+            static_cast<cfg::blockId>(i),
+            {},
+            {}
+        });
+    }
+
+    //будуємо ребра між блоками
+    buildEdges(graph);
+
+    return graph;
+}
 
 

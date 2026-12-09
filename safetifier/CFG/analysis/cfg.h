@@ -15,7 +15,6 @@ class cfgBuild {
         cfg::edge_type type
     );
     void buildEdges(cfg::control_flow_graph& graph);
-    void reachapilty(cfg::control_flow_graph& graph);
 
     public:
     cfg::control_flow_graph build(const IRFunction* function);
