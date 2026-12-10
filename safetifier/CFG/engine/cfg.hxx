@@ -40,7 +40,7 @@ struct control_flow_graph {
 
 struct worklist {
     std::queue<blockId> queue;
-    std::unordered_set<blockId> doned;
+    std::unordered_set<blockId> inQueue;
     void push(blockId id);
     bool empty() const;
     blockId pop();
@@ -50,16 +50,28 @@ struct worklist {
 
 
 inline cfg::blockId cfg::worklist::pop() {
-    if (queue.empty()) {
+    if (queue.empty())
         throw std::runtime_error("Worklist is empty");
-    }
+
     blockId id = queue.front();
     queue.pop();
+
+    inQueue.erase(id);
+
     return id;
 }
 
 inline void cfg::worklist::push(blockId id) {
-    if (doned.insert(id).second) {
+    if (inQueue.insert(id).second)
+        queue.push(id);
+}
+
+inline bool cfg::worklist::empty() const {
+    return queue.empty();
+}
+
+inline void cfg::worklist::push(blockId id) {
+    if (inQueue.insert(id).second) {
         queue.push(id);
     }
 }

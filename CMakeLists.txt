@@ -41,6 +41,7 @@ add_executable(tklc
     safetifier/CFG/analysis/dataflow/dataflowstate.cxx
     safetifier/CFG/analysis/dataflow/transferFunctions.cxx
     safetifier/CFG/analysis/cfg.cpp
+    safetifier/CFG/analysis/dataflow/solver/solver.cxx
     
 )
 
