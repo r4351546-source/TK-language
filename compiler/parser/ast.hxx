@@ -1,6 +1,6 @@
 /*
-* parser/ast.hxx
-*/
+ * compiler/parser/ast.hxx
+ */
 #pragma once
 #include "../lexer/lexer.hxx"
 #include <memory>

@@ -5,7 +5,7 @@
 
 The CFG layer converts an `IRFunction` into a graph of basic blocks connected by control-flow edges. The dataflow utilities then provide graph traversal, per-block memory-state storage, and instruction/block transfer operations used by Safetifier's memory analysis.
 
-The current code provides the **CFG construction and analysis primitives**. It does not yet provide a complete dataflow solver that repeatedly propagates and merges states until a fixed point is reached. See [Implementation status and limitations](#10-implementation-status-and-limitations).
+
 
 ### Component flow
 

@@ -24,8 +24,8 @@ Each token contains two fields:
 
 The lexer is implemented in:
 
-- ``lexer/lexer.hxx``
-- ``lexer/lexer.cxx``
+- ``compiler/lexer/lexer.hxx``
+- ``compiler/lexer/lexer.cxx``
 
 Token Structure
 ---------------
@@ -560,8 +560,8 @@ the current lexer implementation.
 
 Реалізація лексера розташована у файлах:
 
-- ``lexer/lexer.hxx``
-- ``lexer/lexer.cxx``
+- ``compiler/lexer/lexer.hxx``
+- ``compiler/lexer/lexer.cxx``
 
 Структура токена
 ----------------
