@@ -26,7 +26,8 @@ enum class AllocationState
     LIVE,
     FREED,
     MAYBE_FREED,
-    ESCAPED
+    ESCAPED,
+    UNKNOWN
 };
 
 enum class PointerState

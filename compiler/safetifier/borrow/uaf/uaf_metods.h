@@ -2,15 +2,16 @@
 #include "safetifier/state/memory_state.h"
 #include "safetifier/CFG/engine/edge.h"
 
-class analyze {
+class analyzeUAF {
+    private:
+    MemoryState& memory;
+
     public:
-    void trackAllocation(AllocationId id);
-    void trackDeallocation(AllocationId id, cfg::blockId block);
-    AllocationState getAllocationState(AllocationId id);
+    explicit analyzeUAF(MemoryState& memory) : memory(memory) {};
+    AllocationState getAllocationState(AllocationId id) const;
 
     bool checkDereference(VariableId id);
     bool checkPointerUse(VariableId id);
-    bool checkDereference(VariableId id);
     std::optional<AllocationId> resolvePointer(
         VariableId id
     ) const;
