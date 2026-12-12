@@ -1,27 +1,29 @@
 #pragma once
 #include "safetifier/state/memory_state.h"
-#include <cstdint>
 #include <optional>
 #include <unordered_map>
 
-using objectID = uint64_t;
+enum class BorrowKind {
+SHARED,
+MUTABLE
+};
+
+struct BorrowInfo {
+    VariableId borrower;
+    AllocationId target;
+    BorrowKind kind = BorrowKind::SHARED;
+    std::optional<VariableId> origin;
+    /* std::optional<VariableId> origin
+     * якщо змінна mutable(BorrowKind::MUTABLE) то буде зберігатися ID головної змінної щоб її стан 
+     * можна було зберігати
+     */
+};
+
+struct borrowState {
+    std::unordered_map<VariableId, BorrowInfo> borrows;
+};
 
 struct state {
-std::optional<PointerInfo> ptrState;
-AllocationInfo info;
-FreeResult res;
-bool Borrowed;
-bool Mutable;
-
-std::optional<objectID> if_referenced;
- /* std::optional<objectID> if_referenced
-  * у випадку якщо змінна посилається на інший об'єкт
-  * зберігає стан об'єкту на який посилається щоб перш за все знати його стан 
-  */
-
+    MemoryState Memory;
+    borrowState borrow;
 };
-
-namespace mmstate {
-    std::unordered_map<objectID, state> states;
-};
-

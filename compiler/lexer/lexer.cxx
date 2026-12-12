@@ -257,6 +257,9 @@ token lexer::readIdentifier() {
     else if(lexeme == "delete") {
         type = tokenType::Delete;
     }
+    else if(lexeme == "mut") {
+        type = tokenType::mut;
+    }
     
         return {type, lexeme};
 }
