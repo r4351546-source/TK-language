@@ -1,5 +1,5 @@
-#include "safetifier/borrow/uaf/uaf_metods.h"
-#include "safetifier/borrow/uaf/uafState.h"
+#include "safetifier/analyses/uaf/uaf_metods.h"
+#include "safetifier/analyses/uaf/uafState.h"
 
 
 AllocationState analyzeUAF::getAllocationState(
