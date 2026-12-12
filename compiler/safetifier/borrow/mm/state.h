@@ -7,8 +7,9 @@
 using objectID = uint64_t;
 
 struct state {
-objectID id;
-AllocationState State;
+std::optional<PointerInfo> ptrState;
+AllocationInfo info;
+FreeResult res;
 bool Borrowed;
 bool Mutable;
 
