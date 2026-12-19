@@ -1,4 +1,4 @@
-#include "ir/irfuncs.hxx"
+#include "ir/ir_methods.hxx"
 #include <stdexcept>
 #include <limits>
 #include "unordered_set"

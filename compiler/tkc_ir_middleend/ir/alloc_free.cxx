@@ -1,4 +1,4 @@
-#include "irfuncs.hxx"
+#include "ir_methods.hxx"
 #include <stdexcept>
 
 IRValue IRBuilder::emitAlloc(IRValue size)
