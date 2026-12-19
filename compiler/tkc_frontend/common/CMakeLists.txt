@@ -7,10 +7,23 @@ target_include_directories(tkc_file_source PUBLIC
 )
 
 add_library(tkc_include_sourcre_get STATIC
-Source/source_loader.cxx
+source/source_loader.cxx
 )
 
 target_include_directories(tkc_include_sourcre_get PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/
 )
 
+
+target_link_libraries(
+tkc_include_sourcre_get
+PUBLIC
+tkc_includes
+)
+
+
+target_link_libraries(
+tkc_file_source
+PUBLIC
+tkc_includes
+)

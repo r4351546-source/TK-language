@@ -69,7 +69,7 @@ SourceLoader::Path SourceLoader::standardLibraryRoot()
 {
 #ifdef _WIN32
 
-    return Path("C:/TKlang/tklib/binaries");
+    return Path("C:\TKlang\tklib\stdlib");
 
 #else
 
@@ -85,7 +85,7 @@ SourceLoader::Path SourceLoader::standardLibraryRoot()
     return Path(home)
         / ".TKlang"
         / "tklib"
-        / "binaries";
+        / "stdlib";
 
 #endif
 }
