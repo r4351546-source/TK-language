@@ -36,32 +36,19 @@ target_include_directories(tkc_includes INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_ir_middleend
 )
 
-
-
-
-
+target_link_libraries(tkc_file_source PRIVATE tkc_includes)
+target_link_libraries(tkc_lexer PRIVATE tkc_includes tkc_file_source)
+target_link_libraries(tkc_include_sourcre_get PRIVATE tkc_includes tkc_lexer tkc_file_source)
 
 include(CTest)
 
 if(BUILD_TESTING)
+    add_executable(lexer_test tests/test_lexer.cxx)
+    target_link_libraries(lexer_test PRIVATE tkc_lexer tkc_includes)
+    add_test(NAME lexer_test COMMAND lexer_test)
 
-    add_executable(lexer_test
-        tests/test_lexer.cxx
-        compiler/tkc_frontend/lexer/src/lexer.cxx
-        compiler/tkc_frontend/common/file/file.cxx
-    )
-
-    add_test(
-        NAME lexer_test
-        COMMAND lexer_test
-    )
-
-
-    target_include_directories(lexer_test PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_frontend/common/file
-        ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_frontend/lexer
-    )
-
-
+    add_executable(source_loader_test tests/test_source_loader.cxx)
+    target_link_libraries(source_loader_test PRIVATE tkc_include_sourcre_get tkc_includes)
+    add_test(NAME source_loader_test COMMAND source_loader_test
+             "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/source_loader")
 endif()
-

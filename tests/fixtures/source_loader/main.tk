@@ -1,0 +1,6 @@
+start;
+inc "parts/one.tk";
+middle;
+inc "parts/two.tk";
+inc "parts/one.tk";
+end;
