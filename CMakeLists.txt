@@ -34,6 +34,7 @@ target_include_directories(tkc_includes INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_static_analysis
     ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_frontend
     ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_ir_middleend
+    ${CMAKE_CURRENT_SOURCE_DIR}/compiler/tkc_diagnostics
 )
 
 target_link_libraries(tkc_file_source PRIVATE tkc_includes)

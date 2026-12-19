@@ -1,24 +1,8 @@
 #include "uaf_methods.h"
-#include "safetifier/analyses/uaf/uafState.h"
+#include "safetifier/analyses/uaf/uaf_state.h"
 #include <algorithm>
 #include <iostream>
 
-std::string analyzeUAF::reportUAF(const std::string& message,
-     const messtype messageType) {
-    std::string type;
-    if(messageType == messtype::ERROR) {
-        type = "ERROR";
-    }
-    else if(messageType == messtype::WARNING) {
-        type = "WARNING";
-    }
-    std::cerr 
-    << '(' << type << ')' <<
-     "[SAFETIFIER/UAF Analyzer]: "
-      << message << std::endl;
-
-    return message;
-}
 
 AllocationState analyzeUAF::getAllocationState(
     VariableId id

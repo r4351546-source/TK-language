@@ -1,5 +1,5 @@
-#pragma once 
-#include "safetifier/analyses/uaf/uafState.h"
+#pragma once
+#include "safetifier/analyses/uaf/uaf_state.h"
 #include "safetifier/state/memory_state.h"
 #include "safetifier/CFG/engine/edge.h"
 #include "ir/ir.hxx"
@@ -45,9 +45,5 @@ class analyzeUAF {
     const IRInstruction& instruction,
     const MemoryState& state
     ) const;
-
-    std::string reportUAF(
-    const std::string& message,
-    const messtype messageType);
     
 };

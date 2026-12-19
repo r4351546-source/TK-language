@@ -19,10 +19,6 @@ private:
     SourceLocation& operator=(SourceLocation&&) = delete;
 
 public:
-    static SourceLocation& getInstance() {
-        static SourceLocation instance;
-        return instance;
-    }
 
     void addColumn() {
         ++column;
@@ -58,4 +54,4 @@ public:
 
 };
 
-inline SourceLocation& spos = SourceLocation::getInstance();
+inline SourceLocation& spos;
