@@ -4,7 +4,7 @@
 
 The IR layer defines a typed, source-independent representation. `IRModule` owns functions; each `IRFunction` stores parameters and ordered basic blocks; each block stores instructions. `IRValue` is an ID plus an `IRType`. This layer is infrastructure: there is currently no implemented AST-to-IR lowering pass or machine-code backend.
 
-Implementation: `compiler/tkc_ir_middleend/ir/ir.hxx`, `irfuncs.hxx`, `ir.cxx`, and `allocfree.cxx`.
+Implementation: `compiler/tkc_ir_middleend/ir/ir.hxx`, `ir_methods.hxx`, `ir.cxx`, and `alloc_free.cxx`.
 
 ### Builder state and construction
 

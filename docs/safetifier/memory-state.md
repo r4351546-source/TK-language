@@ -4,7 +4,7 @@
 
 `MemoryState` is the abstract state used by Safetifier's dataflow code. It maps allocation IDs to `AllocationInfo` and variable IDs to `PointerInfo`, and maintains `nextAllocationId`. It models facts for static analysis; it is not a runtime allocator or a source-language variable table.
 
-Implementation: `compiler/tkc_static_analysis/safetifier/state/memory_state.h`, `allocation.cxx`, `pointer.cpp`, and `memory_state_merging.cpp`.
+Implementation: `compiler/tkc_static_analysis/safetifier/state/memory_state.h`, `compiler/tkc_static_analysis/safetifier/state/src/allocation.cxx`, `pointer.cpp`, and `memory_state_merging.cpp`.
 
 ### Allocation records
 

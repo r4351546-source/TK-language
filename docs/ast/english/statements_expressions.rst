@@ -28,7 +28,7 @@ The AST implementation is located in:
 - ``compiler/tkc_frontend/ast/exprs.hxx``
 - ``compiler/tkc_frontend/ast/stmts.hxx``
 - ``compiler/tkc_frontend/parser/parser.hxx``
-- ``compiler/tkc_frontend/parser/parser.cxx``
+- ``compiler/tkc_frontend/parser/src/parser.cxx``
 
 AST Architecture
 ----------------

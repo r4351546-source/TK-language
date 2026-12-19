@@ -4,7 +4,7 @@
 
 `SourceLoader::load(entryFile)` is the preprocessing boundary between files and parsing. It recursively reads files, lexes each one, expands file directives into one token stream, and appends one EOF token. The parser expects directives to have been expanded already.
 
-Implementation: `compiler/tkc_frontend/common/getSource/source_loader.hxx` and `.cxx`.
+Implementation: `compiler/tkc_frontend/common/source/source_loader.hxx` and `.cxx`.
 
 ### Expansion behavior
 

@@ -4,7 +4,7 @@
 
 The `parser` consumes a pointer to a token vector and builds a `program` AST using recursive descent. Construction rejects a null vector, an empty vector, or a stream whose last token is not EOF. `mainparse()` resets the cursor, parses declarations until EOF, and guards against a parser routine that makes no progress.
 
-Implementation: `compiler/tkc_frontend/parser/parser.hxx` and `.cxx`; AST node definitions are in `compiler/tkc_frontend/ast/`.
+Implementation: `compiler/tkc_frontend/parser/parser.hxx` and `compiler/tkc_frontend/parser/src/parser.cxx`; AST node definitions are in `compiler/tkc_frontend/ast/`.
 
 ### Top-level declarations and statements
 
