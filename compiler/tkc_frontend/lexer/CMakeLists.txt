@@ -1,5 +1,7 @@
 add_library(tkc_lexer STATIC
 src/lexer.cxx
+src/read_identifiers.cxx
+src/read_operators.cxx
 )
 
 target_link_libraries(

@@ -4,346 +4,261 @@
 
 TK-Language is an independent programming language and compiler developed as part of the Toolchain Kit Initiative (TKI).
 
-The compiler (`tkc`) is implemented in C++20 and follows a modular architecture that separates source processing, semantic validation, intermediate representation, and static safety analysis.
+The compiler infrastructure (`tkc`) is implemented in C++20 and follows a modular architecture that separates source processing, semantic validation, intermediate representation, static analysis, and diagnostics.
 
-The architecture is designed around the following principles:
+The architecture is built around the following principles:
 
-- **Modularity:** Each subsystem has a clearly defined responsibility and implementation boundary.
-- **Separation of Concerns:** Parsing, semantic validation, IR construction, and static analysis operate as distinct compiler responsibilities.
+- **Modularity:** Each compiler subsystem has a clearly defined responsibility.
+- **Separation of Concerns:** Parsing, semantic analysis, IR processing, and memory safety analysis remain independent responsibilities.
 - **Representation Independence:** AST, semantic types, and IR maintain separate representations of program information.
-- **Explicit Dependencies:** Compiler components communicate through defined interfaces.
-- **Extensibility:** Individual subsystems can evolve without unnecessary changes to unrelated components.
-- **Static Verification:** Program properties and memory safety conditions are analyzed before execution.
-- **Predictability:** Compiler behavior should be understandable and deterministic wherever possible.
+- **Explicit Dependencies:** Components communicate through defined interfaces and dependencies.
+- **Reusability:** Analysis infrastructure should be reusable by multiple compiler components.
+- **Static Verification:** Program correctness and memory safety properties should be checked before execution whenever possible.
+- **Extensibility:** Individual subsystems should be able to evolve without requiring unnecessary changes to the rest of the compiler.
 
-The current implementation provides foundations for the frontend, semantic analysis, IR infrastructure, and Safetifier. Complete integration of these subsystems remains under development.
+The current implementation provides foundations for the Frontend, Semantic Analysis, IR Middleend, Safetifier, and Diagnostics.
+
+The complete compilation pipeline and integration of all components are still under development.
 
 ---
 
 ## 2. High-Level Architecture
 
-TK-Language is organized into three major architectural areas:
+TK-Language is organized into five primary architectural areas:
 
-1. Frontend (`tkc_frontend`)
-2. Intermediate Representation (`tkc_ir_middleend`)
-3. Static Analysis (`tkc_static_analysis`)
+1. Frontend
+2. Static Analysis
+3. IR Middleend
+4. Safetifier
+5. Diagnostics
 
-The Static Analysis subsystem contains two independently organized components:
+Static Analysis contains Semantic Analysis, while Safetifier is a separate memory-safety analysis subsystem.
 
-- Semantic Analysis
-- Safetifier
-
-### 2.1 Architectural Overview
+### 2.1 Compilation Architecture
 
 ```text
-                    TK-Language Source
-                            |
-                            v
-                 +----------------------+
-                 |       Frontend       |
-                 |                      |
-                 |     SourceLoader     |
-                 |        Lexer         |
-                 |        Parser        |
-                 |         AST          |
-                 +----------------------+
-                            |
-                            v
-                 +----------------------+
-                 |   Semantic Analysis  |
-                 |                      |
-                 |     Type System      |
-                 |    Symbol Table      |
-                 |   Semantic Analyzer  |
-                 +----------------------+
-                            |
-                            v
-                 +----------------------+
-                 |     IR Middleend     |
-                 |                      |
-                 |      IRModule        |
-                 |      IRFunction      |
-                 |      BasicBlock      |
-                 |     IRInstruction    |
-                 |      IRBuilder       |
-                 +----------------------+
-                            |
-                            v
-                 +----------------------+
-                 |      Safetifier      |
-                 |                      |
-                 |         CFG          |
-                 |     Data Flow        |
-                 |     Memory State     |
-                 |    Safety Analyses   |
-                 +----------------------+
-                            |
-                            v
-                 +----------------------+
-                 |    Future Backend    |
-                 |                      |
-                 |    Code Generation   |
-                 +----------------------+
-                            |
-                            v
-                      Native Binary
+                 TK-Language Source
+                         |
+                         v
+              +----------------------+
+              |       Frontend       |
+              |                      |
+              |     SourceLoader     |
+              |        Lexer         |
+              |        Parser        |
+              |         AST          |
+              +----------------------+
+                         |
+                         v
+              +----------------------+
+              |   Semantic Analysis  |
+              |                      |
+              |    Type System       |
+              |    Symbol Table      |
+              |    Analyzer          |
+              +----------------------+
+                         |
+                         v
+              +----------------------+
+              |     IR Middleend     |
+              |                      |
+              |      IRModule        |
+              |      IRFunction      |
+              |      BasicBlock      |
+              |     IRInstruction    |
+              |      IRBuilder       |
+              +----------------------+
+                         |
+                         v
+              +----------------------+
+              |      Safetifier      |
+              |                      |
+              |    Memory State      |
+              |        SAIR          |
+              |                      |
+              |    CFG Analysis      |
+              |   Data Flow Analysis |
+              |    Safety Analyses   |
+              +----------------------+
+                         |
+                         v
+              +----------------------+
+              |    Future Backend    |
+              |                      |
+              |   Code Generation    |
+              +----------------------+
+                         |
+                         v
+                   Native Binary
 ```
 
-**Important:** This diagram represents the intended architectural organization and processing direction. It does not indicate that every stage is currently connected into a complete executable compilation pipeline.
+**Important:** This diagram represents the intended compilation architecture. It does not imply that all stages are currently connected or that a complete executable compilation pipeline is available.
 
-### 2.2 Component Dependencies
+### 2.2 Component Responsibilities
 
-The intended dependency relationships are:
+| Component | Responsibility |
+|---|---|
+| Frontend | Source acquisition, tokenization, parsing, AST construction |
+| Semantic Analysis | Validation of declarations, expressions, types, and scopes |
+| IR Middleend | Intermediate representation and IR construction |
+| Safetifier | Reusable infrastructure for static safety verification |
+| SAIR | Analysis of IR for memory-related correctness |
+| Diagnostics | Compiler diagnostic infrastructure |
+| Backend | Future target-specific code generation |
 
-- Frontend produces source-level representations.
-- Semantic Analysis validates program meaning and type information.
+### 2.3 Architectural Dependencies
+
+The intended processing relationships are:
+
+- Frontend produces AST representations.
+- Semantic Analysis validates AST structures and their meaning.
 - IR Middleend provides a representation independent of source syntax.
-- Safetifier consumes IR-related information for static program analysis.
-- Backend will consume IR to produce target-specific machine code.
+- Safetifier provides memory-safety analysis infrastructure.
+- SAIR consumes IR-related information for memory analysis.
+- Backend will consume validated IR for code generation.
+- Diagnostics provides infrastructure for reporting compiler errors and other diagnostic information.
 
-Compiler components should avoid unnecessary dependencies on the internal implementation of unrelated subsystems.
+The architecture should avoid unnecessary dependencies between unrelated components.
 
 ---
 
 ## 3. Repository Structure
 
-The compiler implementation is located in `compiler/`.
+The repository separates compiler implementation, build configuration, documentation, tests, and project resources.
 
-### 3.1 Current Directory Structure
+### 3.1 Root Structure
 
 ```text
-compiler/
+TK-language/
 |
-+-- tkc_frontend/
++-- assets/
+|
++-- cmake/
+|   +-- compiler_options.cmake
+|
++-- compiler/
 |   |
-|   +-- CMakeLists.txt
+|   +-- tkc_diagnostics/
+|   |
+|   +-- tkc_frontend/
+|   |   |
+|   |   +-- ast/
+|   |   |
+|   |   +-- common/
+|   |   |
+|   |   +-- lexer/
+|   |   |
+|   |   +-- parser/
+|   |
+|   +-- tkc_ir_middleend/
+|   |   +-- ir/
+|   |
+|   +-- tkc_static_analysis/
+|       |
+|       +-- semantic/
+|       |
+|       +-- safetifier/
+|
++-- docs/
 |   |
 |   +-- ast/
-|   |   +-- ast.hxx
-|   |   +-- exprs.hxx
-|   |   +-- stmts.hxx
-|   |
-|   +-- common/
-|   |   |
-|   |   +-- CMakeLists.txt
-|   |   |
-|   |   +-- file/
-|   |   |   +-- file.cxx
-|   |   |   +-- file.hxx
-|   |   |
-|   |   +-- source/
-|   |   |   +-- source_loader.cxx
-|   |   |   +-- source_loader.hxx
-|   |   |
-|   |   +-- sourcepos.hxx
-|   |
-|   +-- lexer/
-|   |   |
-|   |   +-- CMakeLists.txt
-|   |   +-- lexer.hxx
-|   |   +-- tokens.hxx
-|   |   |
-|   |   +-- src/
-|   |       +-- lexer.cxx
-|   |
-|   +-- parser/
-|       |
-|       +-- CMakeLists.txt
-|       +-- parser.hxx
-|       |
-|       +-- src/
-|           +-- parser.cxx
-|           +-- memory.cxx
-|
-+-- tkc_static_analysis/
-|   |
-|   +-- semantic/
-|   |   |
-|   |   +-- CMakeLists.txt
-|   |   |
-|   |   +-- analyzer/
-|   |   |   +-- analyzer.cxx
-|   |   |   +-- analyzer.hxx
-|   |   |
-|   |   +-- type/
-|   |   |   +-- type.cxx
-|   |   |   +-- type.hxx
-|   |   |
-|   |   +-- symbol/
-|   |   |   +-- symbol.cxx
-|   |   |   +-- symbol.hxx
-|   |   |
-|   |   +-- symboltable/
-|   |       +-- smb.cxx
-|   |       +-- smbtable.hxx
-|   |
+|   +-- frontend/
+|   +-- ir/
 |   +-- safetifier/
-|       |
-|       +-- CMakeLists.txt
-|       |
-|       +-- cfg/
-|       |   |
-|       |   +-- CMakeLists.txt
-|       |   |
-|       |   +-- engine/
-|       |   |   +-- cfg.hxx
-|       |   |   +-- edge.h
-|       |   |
-|       |   +-- analysis/
-|       |       +-- cfg.cpp
-|       |       +-- cfg.h
-|       |       |
-|       |       +-- dataflow/
-|       |           +-- dataflow.cxx
-|       |           +-- dataflowstate.cxx
-|       |           +-- transferFunctions.cxx
-|       |           |
-|       |           +-- solver/
-|       |               +-- solver.cxx
-|       |               +-- solver.hxx
-|       |
-|       +-- state/
-|       |   |
-|       |   +-- CMakeLists.txt
-|       |   +-- memory_state.h
-|       |   +-- memory_state_merging.h
-|       |   |
-|       |   +-- src/
-|       |       +-- allocation.cxx
-|       |       +-- memory_state_merging.cpp
-|       |       +-- pointer.cpp
-|       |
-|       +-- analyses/
-|           |
-|           +-- CMakeLists.txt
-|           |
-|           +-- borrow/
-|           |   |
-|           |   +-- MemoryModel/
-|           |       +-- state.h
-|           |
-|           +-- uaf/
-|               +-- uaf.cpp
-|               +-- uafState.h
-|               +-- uaf_methods.h
+|   +-- semantic/
 |
-+-- tkc_ir_middleend/
-    |
-    +-- CMakeLists.txt
-    |
-    +-- ir/
-        +-- ir.hxx
-        +-- ir.cxx
-        +-- ir_methods.hxx
-        +-- alloc_free.cxx
++-- include/
+|   +-- ir.hxx
+|   +-- sair.hxx
+|
++-- tests/
+|   +-- fixtures/
+|   +-- test_lexer.cxx
+|   +-- test_source_loader.cxx
+|
++-- CMakeLists.txt
++-- ARCHITECTURE.md
++-- CONTRIBUTING.md
++-- README.md
++-- eco.toml
++-- LICENSE
 ```
 
-Additional repository directories:
-
-```text
-tests/       Compiler tests and fixtures
-docs/        Technical documentation
-assets/      Project assets
-```
-
-The directory structure reflects the current implementation rather than every planned subsystem.
+The structure reflects the current implementation. Planned components are not represented as existing directories unless they have already been introduced.
 
 ---
 
-## 4. Frontend Architecture
+## 4. Frontend
 
-Location: `compiler/tkc_frontend/`
+**Location:** `compiler/tkc_frontend/`
 
-The Frontend is responsible for transforming source files into structured representations that subsequent compiler components can process.
+The Frontend is responsible for transforming TK-Language source files into structured representations that can be processed by subsequent compiler components.
 
-Its architecture consists of:
+It consists of four major areas:
 
 1. Common Infrastructure
 2. SourceLoader
 3. Lexer
-4. Parser
-5. Abstract Syntax Tree
+4. Parser and AST
 
 ### 4.1 Common Infrastructure
 
-Location: `compiler/tkc_frontend/common/`
+**Location:** `compiler/tkc_frontend/common/`
 
-The Common subsystem contains shared infrastructure used by frontend components.
+Contains shared infrastructure used by frontend components.
 
-Its current organization includes:
+Current organization:
 
-- `file/`
-- `source/`
-- `sourcepos.hxx`
+```text
+common/
+|
++-- file/
+|   +-- file.cxx
+|   +-- file.hxx
+|
++-- source/
+|   +-- source_loader.cxx
+|   +-- source_loader.hxx
+|
++-- sourcepos.hxx
+```
 
-#### File
+Responsibilities:
 
-Location: `common/file/`
-
-Provides file-related functionality.
-
-Its responsibility is to support reading source files for subsequent processing.
-
-#### Source Position
-
-`sourcepos.hxx` provides source-position-related infrastructure.
-
-Source positions are intended to help compiler components associate program information with locations in source files.
-
-#### Common Boundaries
-
-Common infrastructure should not take responsibility for semantic validation, IR construction, or static safety analysis.
+- File-related operations.
+- Source-file handling.
+- Source position representation.
+- Shared frontend infrastructure.
 
 ### 4.2 SourceLoader
 
-Location: `common/source/`
+**Location:** `compiler/tkc_frontend/common/source/`
 
-SourceLoader manages source-file acquisition, dependency resolution, and recursive source expansion.
+SourceLoader manages source acquisition and dependency expansion.
 
-Its primary interface is:
-
-```cpp
-class SourceLoader {
-public:
-    std::vector<token> load(const Path& entryFile);
-};
-```
-
-SourceLoader is responsible for:
+Its responsibilities include:
 
 - Reading source files.
 - Processing `inc` directives.
 - Resolving `use` directives.
-- Loading standard library modules.
+- Loading imported modules.
 - Expanding imported source files.
 - Detecting circular dependencies.
-- Preventing duplicate standard library imports.
+- Preventing duplicate imports.
 - Managing recursive inclusion.
-- Enforcing maximum include depth.
+- Enforcing include-depth restrictions.
 
-SourceLoader uses the Lexer internally to tokenize individual source files.
+SourceLoader uses lexical processing to prepare source files for Parser consumption.
 
-The resulting token stream is prepared for Parser consumption.
-
-#### Dependency Management
-
-SourceLoader maintains:
-
-- An include stack for detecting circular dependencies.
-- A collection of successfully imported modules.
-- A shared output token sequence.
-
-The current implementation also normalizes source paths before processing them.
-
-This provides a centralized mechanism for source acquisition and dependency expansion.
+Its implementation is separated from the Parser to keep source acquisition independent from syntactic analysis.
 
 ### 4.3 Lexer
 
-Location: `compiler/tkc_frontend/lexer/`
+**Location:** `compiler/tkc_frontend/lexer/`
 
-The Lexer transforms source text into a sequence of tokens.
+The Lexer transforms source text into tokens.
 
-Its primary implementation is located in:
+Current structure:
 
 ```text
 lexer/
@@ -367,19 +282,17 @@ Its responsibilities include recognizing:
 - Comments.
 - Whitespace.
 
-The Lexer provides tokenization interfaces through its `lexer` class.
+The Lexer produces token structures containing token types and lexemes.
 
-Its output is a sequence of `token` structures containing token types and lexemes.
-
-The Lexer does not construct AST nodes or perform semantic validation.
+It does not construct AST nodes or perform semantic validation.
 
 ### 4.4 Parser
 
-Location: `compiler/tkc_frontend/parser/`
+**Location:** `compiler/tkc_frontend/parser/`
 
 The Parser implements recursive descent parsing.
 
-It consumes a token sequence and constructs an Abstract Syntax Tree.
+It consumes tokens and constructs an Abstract Syntax Tree.
 
 Its responsibilities include:
 
@@ -396,40 +309,25 @@ Its responsibilities include:
 - Pointer-related expressions.
 - Memory allocation and deallocation expressions.
 
-The Parser uses precedence-based expression parsing.
+Expression parsing uses precedence-based parsing.
 
-Its expression hierarchy includes:
-
-- Assignment.
-- Logical OR.
-- Logical AND.
-- Equality.
-- Comparison.
-- Arithmetic terms.
-- Arithmetic factors.
-- Unary expressions.
-- Function calls.
-- Primary expressions.
-
-The Parser also validates syntactic properties such as assignment targets.
-
-Parser responsibilities are limited to syntax and AST construction.
-
-Semantic compatibility, symbol resolution, and deeper type validation belong to Semantic Analysis.
+The Parser is responsible for syntactic correctness and AST construction, not full semantic validation.
 
 ### 4.5 Abstract Syntax Tree
 
-Location: `compiler/tkc_frontend/ast/`
+**Location:** `compiler/tkc_frontend/ast/`
 
-The AST represents the syntactic structure of TK-Language programs.
+The AST represents the source-level syntactic structure of TK-Language programs.
 
-It is separated into expression and statement hierarchies.
+Its implementation is separated into:
+
+- `ast.hxx`
+- `exprs.hxx`
+- `stmts.hxx`
 
 #### Expression Hierarchy
 
-Location: `ast/exprs.hxx`
-
-Current expression structures include:
+The expression representation includes structures such as:
 
 - `LiteralExpr`
 - `VariableExpr`
@@ -441,19 +339,9 @@ Current expression structures include:
 - `newExpr`
 - `delExpr`
 
-The AST also defines `typeinfo`, which represents source-level type information.
-
-Its current fields include:
-
-- Base type.
-- Pointer depth.
-- Reference information.
-
 #### Statement Hierarchy
 
-Location: `ast/stmts.hxx`
-
-Current statement structures include:
+The statement representation includes:
 
 - `Blockstmt`
 - `Ifstmt`
@@ -464,62 +352,52 @@ Current statement structures include:
 - `returnstmt`
 - `fnstmt`
 
-The AST also contains structures for function parameters and complete programs.
+The AST also contains source-level type information.
 
-#### Ownership Model
+AST ownership is implemented using C++ ownership mechanisms such as `std::unique_ptr`.
 
-AST nodes use explicit ownership through:
-
-```cpp
-std::unique_ptr
-```
-
-This provides ownership of child expressions and statements through their respective parent structures.
-
-The AST is a source-level representation and must remain conceptually separate from IR.
+**Architectural boundary:** AST represents source syntax. It must remain conceptually independent of the IR representation.
 
 ---
 
-## 5. Semantic Analysis
+## 5. Static Analysis — Semantic Analysis
 
-Location: `compiler/tkc_static_analysis/semantic/`
+**Location:** `compiler/tkc_static_analysis/semantic/`
 
 Semantic Analysis validates the meaning of syntactically valid programs.
 
-It is responsible for checking whether declarations, expressions, types, and scopes satisfy TK-Language semantic rules.
+Its primary responsibility is to determine whether declarations, expressions, types, and scopes satisfy the language's semantic rules.
 
-The subsystem is divided into four components:
+Current structure:
 
-1. Type System
-2. Semantic Analyzer
-3. Symbol
-4. Symbol Table
+```text
+semantic/
+|
++-- analyzer/
+|   +-- analyzer.cxx
+|   +-- analyzer.hxx
+|   +-- expressions.cxx
+|   +-- statements.cxx
+|   +-- variables.cxx
+|
++-- symbol/
+|   +-- symbol.cxx
+|   +-- symbol.hxx
+|
++-- symboltable/
+|   +-- smb.cxx
+|   +-- smbtable.hxx
+|
++-- type/
+    +-- type.cxx
+    +-- type.hxx
+```
 
-### 5.1 Type System
+### 5.1 Semantic Analyzer
 
-Location: `semantic/type/`
+**Location:** `semantic/analyzer/`
 
-The Type System provides the compiler's internal representation and operations for types.
-
-Its responsibilities include:
-
-- Type representation.
-- Type comparison.
-- Type compatibility.
-- Pointer type information.
-- Reference type information.
-- Type validation.
-- Type conversion and resolution.
-
-The Type System provides shared type-related functionality for semantic validation.
-
-It should remain independent from source parsing and target-specific machine representation.
-
-### 5.2 Semantic Analyzer
-
-Location: `semantic/analyzer/`
-
-The Semantic Analyzer performs semantic validation.
+The Semantic Analyzer validates AST structures.
 
 Its responsibilities include:
 
@@ -531,64 +409,89 @@ Its responsibilities include:
 - Scope-related checks.
 - LValue validation.
 - Type compatibility checks.
+- Identifier resolution through symbol infrastructure.
 
-The Semantic Analyzer operates on frontend representations and uses symbol and type infrastructure to validate program meaning.
+The implementation separates expression, statement, and variable analysis into individual source files.
+
+### 5.2 Type System
+
+**Location:** `semantic/type/`
+
+The Type System provides internal type representation and type-related operations.
+
+Its responsibilities include:
+
+- Type representation.
+- Type comparison.
+- Type compatibility.
+- Pointer information.
+- Reference information.
+- Type validation.
+- Type resolution.
+
+Semantic types must remain independent from source syntax and target-specific machine representation.
 
 ### 5.3 Symbol
 
-Location: `semantic/symbol/`
+**Location:** `semantic/symbol/`
 
-The Symbol subsystem represents information about declared program entities.
+The Symbol subsystem represents information associated with declared program entities.
 
-Its responsibilities include storing and managing information associated with declarations.
-
-Symbol information is used by semantic validation and identifier resolution.
+It provides the information required for identifier resolution and semantic validation.
 
 ### 5.4 Symbol Table
 
-Location: `semantic/symboltable/`
+**Location:** `semantic/symboltable/`
 
-The Symbol Table manages symbol lookup and declaration information.
+The Symbol Table manages declaration information and symbol lookup.
 
 Its responsibilities include:
 
 - Symbol registration.
 - Symbol lookup.
-- Scope-related information.
+- Scope management.
 - Access to declared entities.
-- Supporting nested declaration resolution.
-
-The Symbol Table provides the Semantic Analyzer with the information required to resolve identifiers.
+- Nested declaration resolution.
 
 ### 5.5 Semantic Analysis Boundaries
 
-Semantic Analysis and Safetifier have different responsibilities.
+Semantic Analysis and Safetifier have separate responsibilities.
 
-Semantic Analysis focuses on the correctness of program meaning.
+Semantic Analysis checks whether a program follows the language's semantic rules.
 
-Safetifier focuses on program state, control flow, memory operations, and static safety properties.
+Safetifier checks program behavior and memory-related safety properties.
 
-Neither subsystem should become responsible for the other's primary functionality.
+Semantic Analysis must not become responsible for IR-level memory verification.
+
+Likewise, Safetifier should not replace the language's semantic validation system.
 
 ---
 
 ## 6. IR Middleend
 
-Location: `compiler/tkc_ir_middleend/`
+**Location:** `compiler/tkc_ir_middleend/`
 
 The IR Middleend provides the intermediate representation infrastructure of TK-Language.
 
 Its purpose is to represent program operations independently of their original source syntax.
 
-IR acts as a boundary between frontend-specific representations and subsequent compiler infrastructure.
+Current structure:
 
-The current implementation is organized around the `ir/` directory.
+```text
+tkc_ir_middleend/
+|
++-- CMakeLists.txt
+|
++-- ir/
+    +-- ir.hxx
+    +-- ir.cxx
+    +-- ir_methods.hxx
+    +-- alloc_free.cxx
+```
 
 ### 6.1 IR Core Structures
 
-Location: `ir/ir.hxx`
-
-The primary IR structures include:
+The current IR implementation contains the following primary structures:
 
 - `IRModule`
 - `IRFunction`
@@ -597,7 +500,7 @@ The primary IR structures include:
 - `IRValue`
 - `IRParameter`
 
-Their general relationship is:
+Their relationships:
 
 ```text
 IRModule
@@ -623,7 +526,7 @@ Represents a collection of IR functions.
 
 Represents an individual function.
 
-It contains:
+Contains:
 
 - Function name.
 - Return type.
@@ -634,13 +537,13 @@ It contains:
 
 Represents a sequence of IR instructions.
 
-Basic blocks are the fundamental units used by subsequent control-flow infrastructure.
+Basic blocks are fundamental units for subsequent control-flow analysis.
 
 #### IRInstruction
 
 Represents an individual compiler operation.
 
-It contains:
+Contains:
 
 - Opcode.
 - Optional result.
@@ -655,7 +558,7 @@ Represents a typed IR value identified by a numeric identifier.
 
 ### 6.2 IR Types
 
-The current IR type representation includes:
+Current IR types:
 
 | Type | Meaning |
 |---|---|
@@ -668,7 +571,7 @@ The current IR type representation includes:
 | `F64` | 64-bit floating-point |
 | `PTR` | Pointer |
 
-IR types are independent from source-level AST type representation.
+IR types are separate from AST and Semantic Analysis types.
 
 ### 6.3 IR Instructions
 
@@ -683,11 +586,9 @@ The current instruction set includes:
 | Control Flow | `JMP`, `BR` |
 | Constants | `CONST` |
 
-Instructions provide a structured representation of program operations.
-
 ### 6.4 IRBuilder
 
-Location: `ir/ir_methods.hxx`
+**Location:** `ir/ir_methods.hxx`
 
 `IRBuilder` provides infrastructure for constructing IR modules.
 
@@ -709,504 +610,507 @@ Its responsibilities include:
 - Verifying functions.
 - Verifying complete modules.
 
-IRBuilder is responsible for IR construction and structural validation.
+IRBuilder is responsible for IR construction and structural verification.
 
-It does not perform lexical analysis or replace Semantic Analysis.
+It does not replace Semantic Analysis.
 
-### 6.5 IR Independence
+### 6.5 IR as an Architectural Boundary
 
-IR is designed to remain independent of the frontend's internal implementation.
+IR provides an intermediate representation between frontend-specific structures and subsequent compiler infrastructure.
 
-Its representation should provide enough information for subsequent compiler infrastructure without requiring direct access to Parser internals.
+Its main architectural purpose is to prevent later compiler components from depending directly on Parser internals.
 
-The complete AST-to-IR lowering implementation and integration remain separate development tasks.
+The complete AST-to-IR lowering implementation and integration remain development tasks.
 
 ---
 
-## 7. Safetifier Architecture
+## 7. Safetifier
 
-Location: `compiler/tkc_static_analysis/safetifier/`
+**Location:** `compiler/tkc_static_analysis/safetifier/`
 
 Safetifier is TK-Language's static safety-analysis subsystem.
 
-Its purpose is to analyze program behavior and identify potentially unsafe operations before execution.
+Its purpose is to provide reusable infrastructure for verifying memory-related correctness and identifying potentially unsafe program behavior.
 
-Unlike Semantic Analysis, which validates language rules, Safetifier focuses on:
+Safetifier is designed as a modular library rather than a single monolithic analysis pass.
 
-- Control flow.
-- Memory state.
-- Allocation lifecycle.
-- Pointer relationships.
-- Memory operations.
-- Safety-related program properties.
+Its functionality should be accessible to other compiler components through well-defined interfaces.
 
-The current Safetifier architecture consists of three major components:
+Potential consumers include:
 
-1. CFG
-2. State
-3. Analyses
+- IR processing infrastructure.
+- Semantic Analysis.
+- Other compiler components that require memory-related verification.
 
-These components cooperate to provide reusable infrastructure for individual safety analyses.
+The analysis implementation is separated into independent subsystems.
 
-### 7.1 Control Flow Graph
-
-Location: `safetifier/cfg/`
-
-The CFG subsystem represents the control flow of IR functions.
-
-Its architecture is separated into:
+### 7.1 Current Structure
 
 ```text
-cfg/
+safetifier/
 |
-+-- engine/
-|   +-- cfg.hxx
-|   +-- edge.h
++-- CMakeLists.txt
 |
-+-- analysis/
-    +-- cfg.cpp
-    +-- cfg.h
++-- borrow/
+|   +-- MemoryModel/
+|       +-- state.h
+|
++-- sair/
+|   |
+|   +-- CMakeLists.txt
+|   |
+|   +-- cfg/
+|   |   |
+|   |   +-- engine/
+|   |   |   +-- cfg.hxx
+|   |   |   +-- edge.hxx
+|   |   |
+|   |   +-- analysis/
+|   |       +-- cfg.cpp
+|   |       +-- cfg.h
+|   |       |
+|   |       +-- dataflow/
+|   |           +-- dataflow.cxx
+|   |           +-- dataflowstate.cxx
+|   |           +-- transferFunctions.cxx
+|   |           |
+|   |           +-- solver/
+|   |               +-- solver.cxx
+|   |               +-- solver.hxx
+|   |
+|   +-- analyses/
+|       |
+|       +-- CMakeLists.txt
+|       |
+|       +-- uaf/
+|           +-- uaf.cpp
+|           +-- uaf_methods.h
+|           +-- uaf_state.h
+|
++-- state/
     |
-    +-- dataflow/
-        +-- dataflow.cxx
-        +-- dataflowstate.cxx
-        +-- transferFunctions.cxx
-        |
-        +-- solver/
-            +-- solver.cxx
-            +-- solver.hxx
+    +-- CMakeLists.txt
+    +-- memory_state.h
+    +-- memory_state_merging.h
+    |
+    +-- src/
+        +-- allocation.cxx
+        +-- memory_state_merging.cpp
+        +-- pointer.cpp
 ```
 
-#### CFG Engine
+### 7.2 Safetifier Library Design
 
-Location: `cfg/engine/`
+Safetifier is intended to provide reusable memory-verification functionality.
 
-The engine provides the fundamental control-flow data structures.
+Instead of requiring every compiler component to implement its own memory checks, components should be able to use the appropriate Safetifier interfaces.
 
-Its current structures include:
+The library should expose functionality according to the type of verification being performed.
 
-- `control_flow_graph`
-- `basic_block`
-- `edge`
-- `worklist`
+This design separates:
 
-The graph maintains:
+- Memory representation.
+- Memory-state operations.
+- Analysis infrastructure.
+- Individual safety checks.
+- Integration interfaces.
 
-- Basic blocks.
-- Control-flow edges.
-- Entry block information.
-- Per-block analysis information.
-- A reference to the original IR function.
+The goal is to make memory-safety verification reusable across the compiler without coupling consumers to the internal implementation of individual analyses.
 
-The graph does not own its referenced IR function.
+The current repository contains the foundations of this architecture. Its complete public API and integration are still under development.
 
-Consequently, the original IR function must remain alive while the graph is being used.
+---
 
-#### CFG Construction and Analysis
+## 8. Safetifier — Memory State
 
-Location: `cfg/analysis/`
+**Location:** `safetifier/state/`
 
-The CFG analysis layer provides operations for constructing and traversing control-flow graphs.
+The State subsystem provides the memory model used by Safetifier analyses.
 
-Its responsibilities include:
+Its main structures are:
 
-- Building control-flow edges.
-- Identifying successors.
-- Identifying predecessors.
-- Finding entry blocks.
-- Finding exit blocks.
-- Determining reachable blocks.
-- Computing reverse postorder traversal.
+- `MemoryState`
+- `AllocationInfo`
+- `PointerInfo`
+- `MemoryStateMerger`
 
-The CFG provides the structural foundation required by Data Flow Analysis.
+### 8.1 Allocation Model
 
-### 7.2 Data Flow Analysis
+Every tracked allocation has an identifier and associated allocation information.
 
-Location: `cfg/analysis/dataflow/`
-
-Data Flow Analysis propagates program state across the Control Flow Graph.
-
-Each basic block maintains two analysis states:
-
-- `IN` — state entering the block.
-- `OUT` — state leaving the block.
-
-Transfer functions process IR instructions and calculate their effects on the tracked state.
-
-The current implementation includes transfer operations for:
-
-- Allocation.
-- Deallocation.
-- Assignment.
-- Pointer assignment.
-- References.
-- General instruction processing.
-
-The analysis supports propagation across different control-flow paths.
-
-### 7.3 Data Flow Solver
-
-Location: `cfg/analysis/dataflow/solver/`
-
-`DataFlowSolver` provides the iterative worklist-based analysis infrastructure.
-
-Its purpose is to repeatedly propagate and merge program states until the analysis reaches a fixed point.
-
-Its general algorithm is:
-
-1. Initialize the entry block.
-2. Determine reachable blocks.
-3. Compute reverse postorder.
-4. Initialize the worklist.
-5. Obtain predecessor output states.
-6. Merge predecessor states.
-7. Apply block transfer functions.
-8. Compare the resulting state with the previous output state.
-9. Enqueue successors when the state changes.
-10. Continue until the worklist becomes empty.
-
-The solver uses the shared Memory State infrastructure and `MemoryStateMerger`.
-
-This allows different analysis operations to reuse common control-flow propagation mechanisms.
-
-### 7.4 Memory State
-
-Location: `safetifier/state/`
-
-Memory State represents allocation and pointer information during static analysis.
-
-Its primary structure is:
-
-```cpp
-struct MemoryState {
-    std::unordered_map<
-        AllocationId,
-        AllocationInfo
-    > allocations;
-
-    std::unordered_map<
-        VariableId,
-        PointerInfo
-    > pointers;
-
-    AllocationId nextAllocationId = 1;
-};
-```
-
-Memory State tracks:
-
-- Memory allocations.
-- Allocation identifiers.
-- Allocation lifecycle states.
-- Pointer relationships.
-- Pointer targets.
-- Possible null-pointer states.
-
-#### Allocation Information
-
-`AllocationInfo` contains information about an individual allocation.
-
-Its fields include:
-
-- Allocation identifier.
-- Allocation state.
-- Owner variable.
-- Heap allocation information.
-
-Allocation states include:
+The current allocation states are:
 
 | State | Meaning |
 |---|---|
 | `LIVE` | Allocation is currently alive |
 | `FREED` | Allocation has been deallocated |
 | `MAYBE_FREED` | Allocation may have been deallocated |
-| `ESCAPED` | Allocation has escaped the analysis model |
+| `ESCAPED` | Allocation ownership or lifetime escaped the current analysis context |
 | `UNKNOWN` | Allocation state cannot be determined |
 
-#### Pointer Information
+`AllocationInfo` stores:
 
-`PointerInfo` represents pointer state and possible allocation targets.
+- Allocation identifier.
+- Allocation state.
+- Owner variable identifier.
+- Heap allocation information.
 
-It includes:
+### 8.2 Pointer Model
 
-- Pointer state.
-- A collection of possible allocation targets.
-- Possible null-pointer information.
+`PointerInfo` represents information about tracked pointers.
 
-Pointer states include:
+Its state values include:
 
 | State | Meaning |
 |---|---|
-| `NULLPTR` | Pointer is null |
-| `VALID` | Pointer refers to valid allocation information |
-| `DANGLING` | Pointer refers to invalidated memory |
-| `UNKNOWN` | Pointer state cannot be determined |
+| `NULLPTR` | Null pointer |
+| `VALID` | Pointer references a valid allocation |
+| `DANGLING` | Pointer references invalidated memory |
+| `UNKNOWN` | Pointer state is unknown |
 
-#### Memory State Operations
+Pointer information also includes:
 
-Memory State provides operations for:
+- A set of possible allocation targets.
+- Information about whether the pointer may be null.
+
+### 8.3 MemoryState
+
+`MemoryState` maintains:
+
+- Allocation information.
+- Pointer information.
+- Allocation identifier generation.
+
+Its operations include:
 
 - Creating allocations.
 - Freeing allocations.
-- Binding pointers.
-- Copying pointer information.
 - Setting null pointers.
-- Resolving pointer states.
-- Retrieving allocation and pointer information.
+- Copying pointer information.
+- Binding pointers to allocations.
+- Retrieving pointer states.
 
-The subsystem provides shared memory information for subsequent safety analyses.
+### 8.4 MemoryStateMerger
 
-### 7.5 Memory State Merging
-
-Location: `safetifier/state/memory_state_merging.h`
-
-`MemoryStateMerger` combines memory states originating from different execution paths.
-
-Its purpose is to preserve information about program state when multiple control-flow branches converge.
+`MemoryStateMerger` combines memory states from different control-flow paths.
 
 Its responsibilities include:
 
-- Merging allocation information.
-- Merging pointer information.
+- Merging allocation states.
+- Merging pointer states.
 - Combining possible pointer targets.
-- Preserving uncertainty.
-- Handling states originating from different execution paths.
+- Preserving uncertainty between execution paths.
 
-For example:
+For example, if an allocation is alive on one execution path but freed on another, the resulting state must represent that uncertainty rather than incorrectly treating the allocation as definitely alive or definitely freed.
 
-```text
-Path A:
-    Allocation = LIVE
+This is important for correct analysis of conditional execution.
 
-Path B:
-    Allocation = FREED
+---
 
-After merging:
-    Allocation = MAYBE_FREED
-```
+## 9. SAIR — Semantic Analysis for Intermediate Representation
 
-This allows subsequent analyses to reason about uncertainty introduced by control flow.
+**Location:** `safetifier/sair/`
 
-### 7.6 Safety Analyses
+SAIR is the IR-analysis subsystem of Safetifier.
 
-Location: `safetifier/analyses/`
+Its purpose is to analyze Intermediate Representation for memory-related errors and correctness violations.
 
-Individual safety analyses are organized separately from shared CFG, solver, and Memory State infrastructure.
+SAIR works at the IR level rather than relying exclusively on source-level syntax.
 
-This separation allows different analyses to reuse common program-state mechanisms without duplicating their implementations.
+This provides a representation-independent foundation for analyzing memory operations and control flow.
 
-#### 7.6.1 Use-After-Free Analysis
+### 9.1 SAIR Responsibilities
 
-Location: `analyses/uaf/`
+SAIR is responsible for:
 
-The UAF subsystem analyzes invalid memory operations involving deallocated allocations.
+- Processing IR functions.
+- Building control-flow information.
+- Propagating memory states.
+- Analyzing memory-related instructions.
+- Detecting invalid memory operations.
+- Providing infrastructure for additional safety analyses.
 
-Its implementation includes:
+Its architecture is divided into:
 
-- `uaf.cpp`
-- `uafState.h`
-- `uaf_methods.h`
+1. CFG Engine.
+2. CFG Analysis.
+3. Data Flow Analysis.
+4. Individual Analyses.
 
-The analysis provides result categories including:
+### 9.2 Control Flow Graph Engine
+
+**Location:** `sair/cfg/engine/`
+
+The CFG Engine defines the core graph structures.
+
+Its current implementation includes:
+
+- `control_flow_graph`
+- `basic_block`
+- `edge`
+- `worklist`
+
+A control-flow graph represents the relationships between basic blocks of an IR function.
+
+The current edge types include:
+
+- `NORMAL`
+- `TRUE_BRANCH`
+- `FALSE_BRANCH`
+
+The CFG stores a reference to its associated `IRFunction`.
+
+It also contains analysis information associated with individual basic blocks.
+
+### 9.3 CFG Construction and Analysis
+
+**Location:** `sair/cfg/analysis/`
+
+The CFG analysis subsystem provides operations for constructing and examining control-flow graphs.
+
+Its responsibilities include:
+
+- Creating control-flow edges.
+- Identifying predecessors.
+- Identifying successors.
+- Finding entry blocks.
+- Finding exit blocks.
+- Determining reachable blocks.
+- Computing reverse postorder.
+
+The current CFG builder operates on IR functions.
+
+### 9.4 Data Flow Analysis
+
+**Location:** `sair/cfg/analysis/dataflow/`
+
+Data Flow Analysis propagates program information through the CFG.
+
+In the current implementation, its primary state is `MemoryState`.
+
+Its responsibilities include:
+
+- Retrieving block entry states.
+- Retrieving block exit states.
+- Updating block states.
+- Cloning states.
+- Comparing states.
+- Applying instruction transfer functions.
+- Applying block transfer functions.
+- Processing allocation operations.
+- Processing deallocation operations.
+- Processing pointer assignments and references.
+
+The analysis computes how memory information changes as execution progresses through the control-flow graph.
+
+### 9.5 DataFlowSolver
+
+**Location:** `sair/cfg/analysis/dataflow/solver/`
+
+`DataFlowSolver` manages the iterative execution of Data Flow Analysis.
+
+Its responsibilities include:
+
+- Maintaining a worklist.
+- Processing basic blocks.
+- Merging predecessor states.
+- Re-evaluating blocks when their input states change.
+- Scheduling successor blocks for further analysis.
+
+The solver provides a reusable mechanism for propagating analysis information across the CFG.
+
+### 9.6 Individual Safety Analyses
+
+**Location:** `sair/analyses/`
+
+Individual analyses implement specific memory-safety checks on top of shared infrastructure.
+
+This separation allows new analyses to reuse the CFG, Data Flow Analysis, and Memory State subsystems.
+
+#### UAF Analysis
+
+**Location:** `sair/analyses/uaf/`
+
+The Use-After-Free analysis identifies invalid operations involving memory that has already been deallocated or may have been deallocated.
+
+Its current result categories include:
 
 | Result | Meaning |
 |---|---|
-| `SAFE` | No violation identified by the analysis |
-| `USE_AFTER_FREE` | Use of deallocated memory |
+| `SAFE` | No identified UAF violation |
+| `USE_AFTER_FREE` | Confirmed use-after-free |
 | `DOUBLE_FREE` | Repeated deallocation |
 | `POSSIBLE_UAF` | Potential use-after-free |
-| `UNKNOWN` | Insufficient information for a conclusion |
+| `UNKNOWN` | Insufficient information |
 
-Its current analysis operations include:
+The analyzer provides operations for:
 
-- Pointer analysis.
-- Dereference analysis.
-- Pointer usage analysis.
-- Free operation analysis.
-- Return operation analysis.
-- Function call analysis.
-- IR instruction analysis.
+- Analyzing instructions.
+- Checking pointer dereferences.
+- Checking pointer usage.
+- Resolving pointer targets.
+- Analyzing deallocation.
+- Analyzing function calls.
+- Analyzing return instructions.
 
-The UAF Analyzer uses Memory State information to determine the lifecycle of possible pointer targets.
+UAF analysis uses the shared Memory State representation.
 
-The analysis is designed to distinguish confirmed violations from situations where available information is insufficient.
+Its purpose is to identify memory-related violations without duplicating the underlying memory model.
 
-#### 7.6.2 Borrow Analysis
+### 9.7 Borrow Infrastructure
 
-Location: `analyses/borrow/`
+**Location:** `safetifier/borrow/`
 
-The Borrow subsystem provides infrastructure for representing borrowing relationships.
+The Borrow subsystem contains the initial infrastructure for modeling borrowing relationships.
 
-Its current Memory Model is located in:
+It is intended to provide a foundation for analyzing reference and borrowing-related memory rules.
+
+It is separate from the current SAIR UAF analysis implementation.
+
+The full borrow-analysis architecture and its integration with other Safetifier components remain under development.
+
+---
+
+## 10. Diagnostics
+
+**Location:** `compiler/tkc_diagnostics/`
+
+Diagnostics provides shared infrastructure for compiler diagnostic information.
+
+Its purpose is to establish a consistent mechanism for representing and reporting compiler messages.
+
+Current structure:
 
 ```text
-analyses/borrow/MemoryModel/
-    state.h
+tkc_diagnostics/
+|
++-- CMakeLists.txt
++-- diagnostic_types.hxx
++-- diagnostics_definitions.hxx
+|
++-- src/
+    +-- diagnostic_code_generator.cxx
 ```
 
-Its primary structures include:
+### 10.1 Diagnostic Types
 
-- `BorrowKind`
-- `BorrowInfo`
-- `borrowState`
-- `state`
+The current diagnostic infrastructure defines:
 
-Borrow kinds include:
+#### Subsystems
 
-| Kind | Meaning |
-|---|---|
-| `SHARED` | Shared borrowing |
-| `MUTABLE` | Mutable borrowing |
+- `lexer`
+- `parser`
+- `semantic`
+- `safetifier`
+- `limits`
+- `source_loader`
+- `linker`
 
-`BorrowInfo` represents:
+#### Diagnostic Levels
 
-- Borrowing variable.
-- Target allocation.
-- Borrow kind.
-- Optional origin variable.
+- `error`
+- `warning`
+- `help`
+- `internal`
+- `fatal`
 
-`borrowState` maintains borrowing information associated with variables.
+### 10.2 Diagnostic Information
 
-The combined state structure contains both:
+The current diagnostic representation contains:
 
-- Memory State.
-- Borrow State.
+- Subsystem identifier.
+- Diagnostic level.
+- Source location.
 
-This provides a foundation for analyzing relationships between pointers, allocations, and borrowing variables.
+The subsystem is intended to provide a consistent diagnostic interface across compiler components.
 
-The broader borrow validation rules and complete integration remain under development.
-
-### 7.7 Safetifier Architectural Boundaries
-
-Safetifier is organized around reusable infrastructure and independent analyses.
-
-The intended boundaries are:
-
-- CFG represents control flow.
-- Data Flow Analysis propagates program information.
-- DataFlowSolver manages iterative analysis.
-- Memory State represents allocation and pointer information.
-- MemoryStateMerger combines information from different execution paths.
-- Individual analyses evaluate specific safety properties.
-
-Individual analyses should reuse the shared infrastructure instead of implementing their own unrelated control-flow and memory-state systems.
+The complete integration of diagnostics into all compiler stages remains under development.
 
 ---
 
-## 8. Backend Architecture
-
-The Backend is a planned compiler subsystem.
-
-Its responsibility is to transform intermediate representation into target-specific machine code.
-
-Its intended responsibilities include:
-
-- IR consumption.
-- Instruction selection.
-- Target-specific code generation.
-- Register allocation.
-- Machine-level output generation.
-- Target architecture integration.
-
-The Backend is designed to operate on IR rather than directly processing frontend AST structures.
-
-This provides separation between source-language implementation and target-specific code generation.
-
-**Current status:** Backend implementation is not present in the current compiler architecture.
-
----
-
-## 9. Build System Architecture
+## 11. Build Architecture
 
 TK-Language uses CMake as its build system.
 
-The project uses modular CMake configuration, with individual compiler components maintaining their own `CMakeLists.txt` files.
+The project requires C++20 and currently configures GCC as its intended compiler.
 
-### 9.1 Root Configuration
+### 11.1 Build Configuration
 
-Location: `CMakeLists.txt`
+Important build files:
 
-The root CMake configuration is responsible for:
+| File | Responsibility |
+|---|---|
+| `CMakeLists.txt` | Root project configuration |
+| `cmake/compiler_options.cmake` | Shared compiler options |
+| Component `CMakeLists.txt` files | Component-specific targets and dependencies |
 
-- Project configuration.
-- C++20 standard configuration.
-- Including compiler subdirectories.
-- Shared include configuration.
-- Test configuration.
-- CTest integration.
+### 11.2 Component Targets
 
-The root configuration currently includes:
-
-```cmake
-add_subdirectory(compiler/tkc_frontend/lexer)
-add_subdirectory(compiler/tkc_frontend/parser)
-add_subdirectory(compiler/tkc_ir_middleend)
-add_subdirectory(compiler/tkc_static_analysis/semantic)
-add_subdirectory(compiler/tkc_static_analysis/safetifier)
-add_subdirectory(compiler/tkc_frontend/common)
-```
-
-The root also defines `tkc_includes`, an interface library providing shared include directories.
-
-### 9.2 Component Configuration
-
-Individual compiler components define their own build targets and dependencies.
-
-Current build targets include:
+The current CMake configuration defines component libraries including:
 
 - `tkc_lexer`
+- `tkc_parser`
 - `tkc_file_source`
 - `tkc_include_sourcre_get`
 - `tkc_ir`
 - `tkc_semantic`
-- `tkc_safetifier`
+- `tkc_sftr_sair`
+- `tkc_sftr_state`
+- `tkc_sftr_uaf_analysis`
+- `tkc_diagnostic`
 
-The frontend also contains an aggregate `tkc_frontend` CMake configuration.
+An interface target, `tkc_includes`, is used to provide shared include directories.
 
-The root build currently includes its frontend components individually rather than adding the aggregate frontend directory.
+The component build configuration is evolving alongside the compiler architecture.
 
-### 9.3 Build Design Principles
+### 11.3 Build Responsibilities
 
-The build architecture follows these principles:
+The root CMake configuration coordinates the project build.
 
-- Component-specific source definitions remain close to their implementations.
-- The root configuration coordinates the project-wide build.
-- Shared include infrastructure is provided through an interface target.
-- Dependencies between compiler targets are expressed through CMake linking.
-- Tests are registered through CTest.
+Individual components should define their own implementation sources and dependencies.
 
-This organization is intended to keep compiler components independently maintainable.
+Dependencies should be declared through `target_link_libraries` rather than duplicated globally across unrelated components.
+
+The long-term objective is to keep each compiler subsystem independently buildable and maintainable.
+
+### 11.4 Compiler Options
+
+Shared compiler options are defined in:
+
+`cmake/compiler_options.cmake`
+
+The current configuration includes GCC warning options and configuration-dependent optimization levels.
 
 ---
 
-## 10. Testing Architecture
+## 12. Testing Architecture
 
-Location: `tests/`
+**Location:** `tests/`
 
 Tests are maintained separately from compiler implementation.
 
 The project uses CTest for test registration and execution.
 
-The current root configuration registers:
+Currently registered tests include:
 
 - Lexer tests.
 - SourceLoader tests.
 
-The SourceLoader tests use dedicated fixtures located in:
+SourceLoader fixtures are located in:
 
 ```text
 tests/fixtures/source_loader/
 ```
 
-### 10.1 Testing Responsibilities
+### 12.1 Testing Responsibilities
 
-Testing is intended to cover individual compiler components as their implementations mature.
+Testing is intended to cover individual compiler components as they mature.
 
-Relevant testing areas include:
+Relevant areas include:
 
 - Source loading.
 - Lexical analysis.
-- Parser behavior.
+- Parsing.
 - AST construction.
 - Semantic validation.
 - Type System.
@@ -1214,97 +1118,107 @@ Relevant testing areas include:
 - CFG construction.
 - Data Flow Analysis.
 - Memory State.
-- Safetifier analyses.
+- Memory State merging.
+- UAF analysis.
+- Diagnostics.
 
-### 10.2 Testing Principles
+The list represents intended testing coverage, not a claim that every subsystem already has a complete test suite.
 
-The testing architecture follows several principles:
+### 12.2 Testing Principles
 
 - Tests should verify observable component behavior.
-- Regression tests should accompany fixes to previously identified issues.
-- Components should be testable independently wherever practical.
+- Regression tests should accompany fixes to previously identified problems.
+- Components should be independently testable wherever practical.
 - Test fixtures should remain separate from production implementation.
 - New functionality should receive appropriate test coverage.
 
-The list of testing areas describes intended coverage, not a claim that every listed area currently has an implemented test suite.
-
 ---
 
-## 11. Architectural Boundaries and Invariants
+## 13. Architectural Boundaries and Invariants
 
 The following boundaries define the intended organization of TK-Language.
 
-### 11.1 Frontend Independence
+### 13.1 Frontend Independence
 
-The Lexer is responsible for tokenization.
+Lexer, Parser, AST, and SourceLoader have separate responsibilities.
 
-The Parser is responsible for syntactic analysis and AST construction.
+Source acquisition must not become semantic validation.
 
-SourceLoader manages source files and dependency expansion.
+Lexical analysis must not construct AST structures.
 
-These components must not take over Semantic Analysis responsibilities.
+Parsing must not replace Semantic Analysis.
 
-### 11.2 AST and IR Separation
+### 13.2 AST and IR Separation
 
-AST and IR represent different stages of program processing.
+AST represents source-level syntax.
 
-AST describes source-level syntax.
+IR represents compiler-level operations.
 
-IR describes compiler-level operations.
+Their data structures and responsibilities must remain independent.
 
-Neither representation should be treated as a replacement for the other.
+### 13.3 Semantic Analysis and Safetifier Separation
 
-### 11.3 Semantic Analysis and Safetifier Separation
+Semantic Analysis validates language semantics.
 
-Semantic Analysis validates language rules, declarations, types, and scopes.
+Safetifier verifies memory-related safety properties.
 
-Safetifier analyzes control flow, memory state, pointer relationships, and safety properties.
+These responsibilities must not be unnecessarily coupled.
 
-Their responsibilities must remain separate.
-
-### 11.4 IR as a Compiler Boundary
+### 13.4 IR as a Compiler Boundary
 
 IR provides an intermediate representation independent of frontend implementation details.
 
-Subsequent compiler infrastructure should consume IR rather than depend directly on Parser internals.
+IR-level analysis should operate on IR rather than depend directly on Parser internals.
 
-### 11.5 Shared Analysis Infrastructure
+### 13.5 SAIR and Safetifier Separation
 
-CFG, Data Flow Analysis, DataFlowSolver, Memory State, and MemoryStateMerger provide reusable infrastructure.
+SAIR is a subsystem of Safetifier, not an independent replacement for it.
 
-Individual safety analyses should build on these mechanisms instead of duplicating their responsibilities.
+SAIR provides IR-oriented analysis, while Safetifier owns the broader reusable memory-verification infrastructure.
 
-### 11.6 Explicit Ownership
+### 13.6 Shared Memory Infrastructure
 
-Compiler components should define clear ownership of their data structures and resources.
+Memory State and MemoryStateMerger provide reusable memory representations and operations.
+
+Individual analyses should reuse these structures rather than maintain independent, incompatible memory models.
+
+### 13.7 Analysis Reusability
+
+CFG, Data Flow Analysis, and DataFlowSolver should remain reusable infrastructure.
+
+Individual analyses should implement their own verification rules without duplicating graph construction and state propagation.
+
+### 13.8 Explicit Ownership
+
+Compiler components must define clear ownership of their data structures and resources.
 
 Non-owning references must not outlive the objects they reference.
 
-This is particularly important for CFG structures referencing IR functions.
+This is especially important for structures such as CFG, which retain references to IR functions.
 
-### 11.7 Modular Build Configuration
+### 13.9 Representation Independence
 
-Compiler components maintain their own build configuration.
-
-The root CMake configuration coordinates the overall build rather than owning every component's internal source definitions.
-
-### 11.8 Representation Independence
-
-Source-level types, semantic types, and IR types serve different purposes.
+Source-level types, semantic types, and IR types have different responsibilities.
 
 Their representations should not become unnecessarily coupled.
 
-Conversions between representations should be handled through clearly defined compiler operations.
+Conversions between them should be implemented through explicit compiler operations.
+
+### 13.10 Modular Build Configuration
+
+Each component should maintain a clear build boundary.
+
+The root CMake configuration should coordinate the overall build without taking ownership of every component's internal implementation.
 
 ---
 
-## 12. Current Development Status
+## 14. Current Development Status
 
 TK-Language is under active development.
 
-The current repository contains implementations and foundations for the following areas:
+The repository currently contains implementations and foundations for the following areas:
 
-| Component | Current Status |
+| Component | Status |
 |---|---|
 | SourceLoader | Implemented foundation |
 | Lexer | Implemented |
@@ -1315,39 +1229,63 @@ The current repository contains implementations and foundations for the followin
 | Symbol Infrastructure | Implemented foundation |
 | IR Structures | Implemented foundation |
 | IRBuilder | Implemented foundation |
-| CFG | Implemented foundation |
+| CFG Engine | Implemented foundation |
+| CFG Analysis | Implemented foundation |
 | Data Flow Analysis | Implemented foundation |
 | DataFlowSolver | Implemented foundation |
 | Memory State | Implemented foundation |
-| Memory State Merger | Implemented foundation |
+| MemoryStateMerger | Implemented foundation |
 | UAF Analysis | In development |
-| Borrow Model | Initial infrastructure |
+| Borrow Infrastructure | Initial foundation |
+| Diagnostics | Initial foundation |
 | Backend | Planned |
 | Complete Compilation Pipeline | In development |
 
-The presence of a component in the architecture does not necessarily indicate that its entire functionality or integration is complete.
-
-The project is structured to allow these components to mature independently while maintaining clear interfaces and responsibilities.
+The existence of a component does not necessarily indicate that all of its functionality, tests, or integrations are complete.
 
 ---
 
-## 13. Future Architectural Direction
+## 15. Future Architectural Direction
 
-The long-term architectural direction of TK-Language includes:
+The long-term development direction includes:
 
-- Completing frontend and semantic integration.
+- Completing frontend integration.
+- Completing Semantic Analysis.
 - Establishing AST-to-IR lowering.
 - Strengthening IR verification.
-- Expanding CFG and Data Flow Analysis.
-- Developing Safetifier analysis capabilities.
-- Integrating borrowing-related safety rules.
-- Developing resource analysis.
-- Implementing target-specific code generation.
+- Developing Safetifier as a reusable library.
+- Defining stable interfaces for Safetifier consumers.
+- Expanding SAIR analysis capabilities.
+- Improving UAF analysis.
+- Developing borrowing-related safety verification.
+- Expanding memory-related static analysis.
+- Integrating Diagnostics across compiler components.
+- Developing target-specific code generation.
 - Expanding unit and integration testing.
 
-These are development directions rather than descriptions of existing functionality.
+These points describe development goals rather than existing functionality.
 
-The architecture should evolve through explicit interfaces and well-defined component responsibilities instead of unnecessary structural changes.
+The architecture should evolve through explicit interfaces, stable component boundaries, and well-defined responsibilities.
+
+Unnecessary architectural restructuring should be avoided when existing component boundaries are sufficient.
+
+---
+
+## 16. Related Documentation
+
+Additional technical documentation is maintained in `docs/`.
+
+| Directory | Subject |
+|---|---|
+| `docs/ast/` | AST structures |
+| `docs/frontend/` | Source loading and Parser |
+| `docs/ir/` | Intermediate Representation |
+| `docs/safetifier/` | CFG, Memory State, UAF |
+| `docs/semantic/` | Semantic Analysis |
+
+For development guidelines, see `CONTRIBUTING.md`.
+
+For project information, see `README.md`.
 
 ---
 
