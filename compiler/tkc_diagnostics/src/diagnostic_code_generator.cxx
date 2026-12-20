@@ -1,6 +1,7 @@
 #include "compiler/tkc_diagnostics/diagnostics_definitions.hxx"
 #include "compiler/tkc_diagnostics/diagnostic_types.hxx"
 #include <random>
+#include <algorithm>
 
 
 std::string diagnostic_code_gen::generate_code() {
@@ -19,6 +20,15 @@ std::string diagnostic_code_gen::generate_code() {
     for (int i = 0; i < 6; ++i) {
         code += chars[dist(gen)];
     }
+    auto find = 
+        std::find(diagnostic_codes.begin(), diagnostic_codes.end(), code);
+    if(find == diagnostic_codes.end()) {
+    diagnostic_codes.push_back(code);
+    }
+    else {
+        diagnostic_code_gen::generate_code();
+    }
 
     return code;
 }
+
