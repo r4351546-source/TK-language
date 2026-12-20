@@ -7,7 +7,7 @@
 #include <stdexcept>
 
 #include "ir/ir.hxx"
-#include "edge.h"
+#include "edge.hxx"
 #include "safetifier/state/memory_state.h"
 
 namespace cfg {

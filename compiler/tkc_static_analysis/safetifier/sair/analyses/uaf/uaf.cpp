@@ -1,5 +1,5 @@
 #include "uaf_methods.h"
-#include "safetifier/analyses/uaf/uaf_state.h"
+#include "safetifier/sair/analyses/uaf/uaf_state.h"
 #include <algorithm>
 #include <iostream>
 

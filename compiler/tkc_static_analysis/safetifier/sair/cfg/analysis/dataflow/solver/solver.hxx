@@ -1,6 +1,6 @@
 #pragma once
 
-#include "safetifier/cfg/analysis/cfg.h"
+#include "safetifier/sair/cfg/analysis/cfg.h"
 #include "safetifier/state/memory_state.h"
 
 class DataFlowSolver {

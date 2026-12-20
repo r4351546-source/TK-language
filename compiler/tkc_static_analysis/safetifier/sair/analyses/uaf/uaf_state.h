@@ -1,6 +1,6 @@
 #pragma once
 #include "safetifier/state/memory_state.h"
-#include "safetifier/CFG/engine/edge.h"
+#include "safetifier/sair/cfg/engine/edge.hxx"
 
 enum class UAFResult {
     SAFE,

@@ -1,7 +1,7 @@
 #pragma once
-#include "safetifier/analyses/uaf/uaf_state.h"
+#include "safetifier/sair/analyses/uaf/uaf_state.h"
 #include "safetifier/state/memory_state.h"
-#include "safetifier/CFG/engine/edge.h"
+#include "safetifier/sair/cfg/engine/edge.hxx"
 #include "ir/ir.hxx"
 #include <string>
 

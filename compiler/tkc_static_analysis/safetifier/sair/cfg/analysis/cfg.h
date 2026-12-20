@@ -1,6 +1,6 @@
 #pragma once
-#include "safetifier/cfg/engine/cfg.hxx"
-#include "safetifier/cfg/engine/edge.h"
+#include "safetifier/sair/cfg/engine/cfg.hxx"
+#include "safetifier/sair/cfg/engine/edge.hxx"
 #include "ir/ir.hxx"
 #include "safetifier/state/memory_state.h"
 #include "safetifier/state/memory_state_merging.h"
