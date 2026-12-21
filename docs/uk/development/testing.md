@@ -9,7 +9,7 @@
 **Розташування:** `tests/`  
 **Фреймворк:** CTest із власними автономними виконуваними файлами (без сторонніх бібліотек на кшталт GoogleTest/Catch2).
 
-У репозиторії існують лише два набори тестів: `lexer_test` і `source_loader_test`.
+У репозиторії є три набори тестів: `lexer_test`, `parser_test` і `source_loader_test`.
 
 ## 2. Призначення та відповідальність
 
@@ -20,6 +20,7 @@
 | Назва тесту (CTest) | Файл | Підключені цілі | Аргументи |
 |---|---|---|---|
 | `lexer_test` | `tests/test_lexer.cxx` | `tkc_lexer`, `tkc_includes` | *(немає)* |
+| `parser_test` | `tests/test_parser.cxx` | `tkc_parser`, `tkc_includes` | *(немає)* |
 | `source_loader_test` | `tests/test_source_loader.cxx` | `tkc_include_sourcre_get`, `tkc_includes` | `${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/source_loader` |
 
 ## 4. Внутрішня реалізація
@@ -66,10 +67,20 @@
    ```
    `start;`, `middle;` і `end;` закоментовано через `//` (це зроблено в коміті `a05a935`, `[fix] fix syntax in main.tk`, після того як PR #17 додав тест у `f4fd3b5`), тому лексер повністю їх ігнорує — це прямо суперечить очікуванню `test_source_loader.cxx`!
 
-### 4.3 Прогалини покриття
+### 4.3 `tests/test_parser.cxx`
+
+Тест передає токени безпосередньо парсеру й перевіряє структуру AST, пріоритет операторів, вкладені виклики та синтаксичні помилки. Він також перевіряє, що `new int value = 42;` оголошує змінну, а `new ptr int(0);` утворює вираз. Щоб запустити тест незалежно від лексера й завантажувача вихідного коду, виконайте ці команди в кореневому каталозі репозиторію.
+
+```sh
+c++ -std=c++20 -Icompiler/tkc_frontend -Icompiler/tkc_frontend/parser \
+    compiler/tkc_frontend/parser/src/parser.cxx compiler/tkc_frontend/parser/src/memory.cxx \
+    tests/test_parser.cxx -o parser_test
+./parser_test
+```
+
+### 4.4 Прогалини покриття
 
 Наступні підсистеми наразі мають **нульове** покриття тестами:
-- `parser` і AST
 - `semantic` (`Type`, `symbol`, `smbTable`, `analyzer`)
 - `tkc_ir_middleend` (`IRBuilder`, `verifyBlock`/`verifyFunction`/`verifyModule`)
 - `safetifier/state` (`MemoryState`, `MemoryStateMerger`)
@@ -97,7 +108,7 @@ ctest --test-dir build --output-on-failure
 - **Фікстура `main.tk` суперечить тесту `test_source_loader.cxx`.**
 - **Регістрозалежний `#include`** `"Source/source_loader.hxx"` не працюватиме на Linux.
 - **Ключове слово `mut` не перевіряється** у `test_lexer.cxx`.
-- **Відсутні модульні тести** для парсера, семантики, IR, Safetifier, SAIR і діагностики.
+- **Відсутні модульні тести** для семантики, IR, Safetifier, SAIR і діагностики.
 
 ---
 
