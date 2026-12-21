@@ -1,4 +1,4 @@
-function(set_compiler_options TARGET_NAME)
+function(set_compiler_options tkc)
 
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
 
