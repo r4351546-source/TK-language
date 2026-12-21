@@ -1,6 +1,20 @@
 #include "parser.hxx"
 #include <stdexcept>
 
+bool parser::isHeapAllocationDeclaration() const
+{
+    if (current >= tokens->size() || (*tokens)[current].TokenType != tokenType::New)
+        return false;
+
+    // Both forms begin with "new [ptr ...] type". Only a declaration
+    // names a variable. Leave the type and initializer checks to parseType
+    // and the corresponding declaration or expression parser.
+    std::size_t pos = current + 1;
+    while (pos < tokens->size() && (*tokens)[pos].TokenType == tokenType::ptr)
+        ++pos;
+    return pos + 1 < tokens->size() && (*tokens)[pos + 1].TokenType == tokenType::IDENTIFIER;
+}
+
 stmtptr parser::heapAllocationDeclaration()
 {
     typeinfo allocatedType = parseType();

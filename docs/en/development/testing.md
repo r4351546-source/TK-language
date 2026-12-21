@@ -9,7 +9,7 @@
 **Location:** `tests/`  
 **Framework:** CTest with custom lightweight standalone executables (no GoogleTest/Catch2 dependency).
 
-Only two test suites exist in the repository: `lexer_test` and `source_loader_test`.
+The three test suites are `lexer_test`, `parser_test` and `source_loader_test`.
 
 ## 2. Purpose and Responsibilities
 
@@ -20,6 +20,7 @@ Verify token scanning behavior of `lexer` and recursive `inc` expansion / missin
 | Test name (CTest) | Source file | Target linked | Arguments |
 |---|---|---|---|
 | `lexer_test` | `tests/test_lexer.cxx` | `tkc_lexer`, `tkc_includes` | *(none)* |
+| `parser_test` | `tests/test_parser.cxx` | `tkc_parser`, `tkc_includes` | *(none)* |
 | `source_loader_test` | `tests/test_source_loader.cxx` | `tkc_include_sourcre_get`, `tkc_includes` | `${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/source_loader` |
 
 ## 4. Internal Implementation
@@ -66,10 +67,20 @@ Verifies:
    ```
    `start;`, `middle;`, and `end;` are commented out with `//` (introduced in commit `a05a935`, `[fix] fix syntax in main.tk`, after PR #17 added the test in `f4fd3b5`), so the lexer skips them completely — directly contradicting `test_source_loader.cxx`, which expects `{"start", "first", "second", "middle", "second", "first", "second", "end"}`!
 
-### 4.3 Coverage Gaps
+### 4.3 `tests/test_parser.cxx`
+
+The test passes tokens directly to the parser and checks AST structure, precedence, nested calls and syntax errors. It also checks that `new int value = 42;` declares a variable and `new ptr int(0);` produces an expression. To run it independently of the lexer and source loader, run these commands from the repository root.
+
+```sh
+c++ -std=c++20 -Icompiler/tkc_frontend -Icompiler/tkc_frontend/parser \
+    compiler/tkc_frontend/parser/src/parser.cxx compiler/tkc_frontend/parser/src/memory.cxx \
+    tests/test_parser.cxx -o parser_test
+./parser_test
+```
+
+### 4.4 Coverage Gaps
 
 The following subsystems currently have **zero** tests in `tests/`:
-- `parser` and AST
 - `semantic` (`Type`, `symbol`, `smbTable`, `analyzer`)
 - `tkc_ir_middleend` (`IRBuilder`, `verifyBlock`/`verifyFunction`/`verifyModule`)
 - `safetifier/state` (`MemoryState`, `MemoryStateMerger`)
@@ -97,7 +108,7 @@ ctest --test-dir build --output-on-failure
 - **Broken `main.tk` fixture** contradicts `test_source_loader.cxx` expectations.
 - **Case-sensitive include** `"Source/source_loader.hxx"` fails on Linux.
 - **`mut` keyword untested** in `test_lexer.cxx`.
-- **No unit tests** for parser, semantic analyzer, IR, Safetifier, SAIR, or diagnostics.
+- **No unit tests** for semantic analyzer, IR, Safetifier, SAIR, or diagnostics.
 
 ---
 

@@ -52,6 +52,10 @@ if(BUILD_TESTING)
     target_link_libraries(lexer_test PRIVATE tkc_lexer tkc_includes)
     add_test(NAME lexer_test COMMAND lexer_test)
 
+    add_executable(parser_test tests/test_parser.cxx)
+    target_link_libraries(parser_test PRIVATE tkc_parser tkc_includes)
+    add_test(NAME parser_test COMMAND parser_test)
+
     add_executable(source_loader_test tests/test_source_loader.cxx)
     target_link_libraries(source_loader_test PRIVATE tkc_include_sourcre_get tkc_includes)
     add_test(NAME source_loader_test COMMAND source_loader_test
