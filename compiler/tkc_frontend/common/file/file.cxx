@@ -1,5 +1,5 @@
 #include "file.hxx"
-#include "common/sourcepos.hxx"
+#include "sourcepos.hxx"
 
 #include <fstream>
 #include <sstream>

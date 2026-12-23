@@ -1,7 +1,7 @@
 #pragma once
 
-#include "lexer/lexer.hxx"
-#include "ast/ast.hxx"
+#include "lexer.hxx"
+#include "ast.hxx"
 
 #include <memory>
 #include <vector>

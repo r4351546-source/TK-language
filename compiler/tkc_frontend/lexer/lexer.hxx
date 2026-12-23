@@ -1,5 +1,5 @@
 #pragma once
-#include "lexer/tokens.hxx"
+#include "tokens.hxx"
 #include <string_view>
 #include <vector>
 #include <string>

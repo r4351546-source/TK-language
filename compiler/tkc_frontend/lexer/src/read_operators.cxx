@@ -1,4 +1,4 @@
-#include "lexer/lexer.hxx"
+#include "lexer.hxx"
 
 
 token lexer::readOperator(char op) {

@@ -1,6 +1,6 @@
-#include "lexer/lexer.hxx"
+#include "lexer.hxx"
 #include "file/file.hxx"
-#include "common/sourcepos.hxx"
+#include "sourcepos.hxx"
 #include <cctype>
 #include <utility>
 

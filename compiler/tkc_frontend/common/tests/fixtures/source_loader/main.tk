@@ -1,6 +1,6 @@
-//start;
+start;
 inc "parts/one.tk";
-//middle;
+middle;
 inc "parts/two.tk";
 inc "parts/one.tk";
-//end;
+end;

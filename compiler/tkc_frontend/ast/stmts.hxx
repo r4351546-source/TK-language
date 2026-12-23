@@ -1,6 +1,6 @@
 #pragma once
-#include "ast/exprs.hxx"
-#include "lexer/lexer.hxx"
+#include "exprs.hxx"
+#include "../lexer/lexer.hxx"
 
 struct stmt {
     virtual ~stmt() = default;

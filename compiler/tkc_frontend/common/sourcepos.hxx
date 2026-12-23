@@ -10,7 +10,7 @@ private:
     uint32_t line;
     uint32_t column;
 
-    SourceLocation() = default;
+    
 
     SourceLocation(const SourceLocation&) = delete;
     SourceLocation& operator=(const SourceLocation&) = delete;
@@ -19,6 +19,8 @@ private:
     SourceLocation& operator=(SourceLocation&&) = delete;
 
 public:
+
+    SourceLocation() = default;
 
     void addColumn() {
         ++column;
@@ -54,4 +56,4 @@ public:
 
 };
 
-inline SourceLocation& spos;
+inline SourceLocation spos;
