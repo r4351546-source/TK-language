@@ -3,7 +3,8 @@
 #include "tkc_global_symbol_table/types.hxx"
 #include "tkc_frontend/common/sourcepos.hxx"
 
-#include <vector>
+#include <map>
+#include <optional>
 #include <cstdint>
 
 // GST - Global Symbol Table
@@ -19,9 +20,10 @@ struct object {
 
 class global_symbol_table_methods {
     private:
-    std::vector<object> objects;
+    std::map<gst::ObjectID, object> objects;
 
     public:
-    object get_object(gst::ObjectID id);
-    void add_object(gst::ObjectID id);
+    void add_object(object obj);
+    bool find_object(gst::ObjectID id); // If return true, object has in objects
+    const std::optional<object> get_object(gst::ObjectID id);
 };
