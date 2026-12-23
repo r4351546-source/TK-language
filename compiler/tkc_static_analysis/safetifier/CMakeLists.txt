@@ -1,4 +1,6 @@
-add_library(tkc_sftr_sair STATIC)
+add_library(tkc_sftr STATIC
+state/src/pointer.cpp
+)
 
 add_subdirectory(sair)
 add_subdirectory(state)

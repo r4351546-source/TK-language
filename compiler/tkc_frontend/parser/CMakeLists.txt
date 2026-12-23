@@ -12,3 +12,10 @@ tkc_parser
 PUBLIC
 tkc_includes
 )
+
+if(BUILD_TESTING)
+    add_executable(parser_test tests/test_parser.cxx)
+    target_link_libraries(parser_test PRIVATE tkc_parser tkc_includes)
+    add_test(NAME parser_test COMMAND parser_test)
+endif()
+
