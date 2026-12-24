@@ -14,6 +14,7 @@ add_subdirectory(compiler/tkc_static_analysis/semantic)
 add_subdirectory(compiler/tkc_static_analysis/safetifier)
 add_subdirectory(compiler/tkc_frontend)
 add_subdirectory(compiler/tkc_diagnostics)
+add_subdirectory(compiler/tkc_global_symbol_Table)
 
 include(cmake/compiler_options.cmake)
 

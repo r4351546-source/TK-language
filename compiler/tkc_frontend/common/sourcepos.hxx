@@ -10,14 +10,6 @@ private:
     uint32_t line;
     uint32_t column;
 
-    
-
-    SourceLocation(const SourceLocation&) = delete;
-    SourceLocation& operator=(const SourceLocation&) = delete;
-
-    SourceLocation(SourceLocation&&) = delete;
-    SourceLocation& operator=(SourceLocation&&) = delete;
-
 public:
 
     SourceLocation() = default;
