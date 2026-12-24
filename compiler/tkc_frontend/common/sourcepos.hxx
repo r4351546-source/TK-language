@@ -48,4 +48,5 @@ public:
 
 };
 
-inline SourceLocation spos;
+
+inline SourceLocation source_location;

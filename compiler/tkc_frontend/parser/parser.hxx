@@ -58,6 +58,7 @@ private:
     bool isTypeStart();     //done
     bool isAssignmentTarget(const Expr& expression) const;
 
+
     public:
     parser(std::vector<token>* tokens);
                              

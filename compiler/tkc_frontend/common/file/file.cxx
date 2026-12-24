@@ -10,7 +10,7 @@
 std::string file::readFile(const std::string& path) {
     
     // Check file extension
-    spos.setFilename(path);
+    source_location.setFilename(path);
     std::filesystem::path filepath(path);
     std::string extension = filepath.extension().string();
 

@@ -1,5 +1,5 @@
 #include "lexer.hxx"
-
+#include <cctype>
 
 token lexer::readIdentifier() {
     while(

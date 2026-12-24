@@ -26,3 +26,14 @@ const std::optional<object> global_symbol_table_methods::get_object(gst::ObjectI
     return it->second;
 }
 
+
+bool global_symbol_table_methods::find_object(gst::ObjectID id) {
+auto it = objects.find(id);
+
+if(it == objects.end()) {
+    return false;
+}
+
+return true;
+}
+

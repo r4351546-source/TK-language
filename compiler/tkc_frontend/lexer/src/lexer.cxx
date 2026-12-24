@@ -13,13 +13,13 @@ char lexer::advance() {
 
     if (c == '\n')
     {
-        spos.addLine();
-        spos.setColumn(1);
+        source_location.addLine();
+        source_location.setColumn(1);
     }
 
     else
     {
-        spos.addColumn();
+        source_location.addColumn();
     }
 
     return c;
@@ -240,8 +240,8 @@ std::vector<token> lexer::mainlexer(const std::string& source)
     current = 0;
     start = 0;
 
-    spos.setColumn(1);
-    spos.setLine(1);
+    source_location.setColumn(1);
+    source_location.setLine(1);
 
     while (current < src.size())
     {
