@@ -4,26 +4,48 @@
 #include <cctype>
 #include <utility>
 
-char lexer::advance() {
-    if(current >= src.size()) {
+SourceLocation lexer::currentLocation() const
+{
+    SourceLocation location;
+
+    location.setFilename(filename);
+    location.setLine(line);
+    location.setColumn(column);
+
+    return location;
+}
+
+
+
+char lexer::advance()
+{
+    if (current >= src.size()) {
         return '\0';
     }
-    
+
     char c = src[current++];
 
-    if (c == '\n')
-    {
-        source_location.addLine();
-        source_location.setColumn(1);
+    if (c == '\r') {
+        ++line;
+        column = 1;
+        previous_was_CR = true;
     }
+    else if (c == '\n') {
+        if (!previous_was_CR) {
+            ++line;
+        }
 
-    else
-    {
-        source_location.addColumn();
+        column = 1;
+        previous_was_CR = false;
+    }
+    else {
+        ++column;
+        previous_was_CR = false;
     }
 
     return c;
 }
+
 
 char lexer::peek() {
     if(current >= src.size()) {
@@ -100,8 +122,13 @@ token lexer::readNumber() {
 }
 
 
-void lexer::addToken(tokenType type, std::string value) {
-    tokens.push_back({type, std::string(value)});
+void lexer::addToken(tokenType type, std::string value)
+{
+    tokens.push_back({
+        type,
+        std::move(value),
+        tokenLocation
+    });
 }
 
 
@@ -231,9 +258,11 @@ token lexer::readchar()
     };
 }
 
-std::vector<token> lexer::mainlexer(const std::string& source)
+std::vector<token> lexer::mainlexer(const std::string& source, std::string source_name)
 {
     src = source;
+    source_name = filename;
+    tokenLocation = currentLocation();
 
     tokens.clear();
 
@@ -347,7 +376,7 @@ std::vector<token> lexer::mainlexer(const std::string& source)
 std::vector<token> lexer::getFileLexer(const std::string& path) {
     file f;
     std::string source = f.readFile(path);
-    return mainlexer(source);
+    return mainlexer(source, path);
 }
 
 

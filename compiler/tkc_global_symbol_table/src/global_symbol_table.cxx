@@ -2,16 +2,19 @@
 #include "tkc_global_symbol_table/types.hxx"
 
 #include <algorithm>
+#include <random>
 
-void global_symbol_table_methods::add_object(object obj) {
-auto it =
-     objects.find(obj.id);
+uint64_t generate_id()
+{
+    static std::random_device rd;
+    static std::mt19937_64 gen(rd());
 
-if(it != objects.end()) {
-    return;
+    return gen();
 }
 
-objects.emplace(obj.id, obj);
+void global_symbol_table_methods::add_object(object obj) {
+auto [it, inserted] =
+     objects.insert({generate_id(), obj});
 }
 
 
@@ -35,5 +38,19 @@ if(it == objects.end()) {
 }
 
 return true;
+}
+
+std::optional<SourceLocation>
+global_symbol_table_methods::get_location(
+    gst::ObjectID id
+) const
+{
+    auto it = objects.find(id);
+
+    if (it == objects.end()) {
+        return std::nullopt;
+    }
+
+    return it->second.location;
 }
 

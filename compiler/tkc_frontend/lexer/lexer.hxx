@@ -1,5 +1,9 @@
 #pragma once
+
 #include "tokens.hxx"
+#include "sourcepos.hxx"
+#include "tkc_global_symbol_table/global_symbol_table.hxx"
+
 #include <string_view>
 #include <vector>
 #include <string>
@@ -8,14 +12,26 @@
 struct token {
     tokenType TokenType;
     std::string lexeme;
-    
+    SourceLocation location;
 };
 
 
 class lexer {
     
     private:
-    
+
+
+    std::string src;
+    std::string filename;
+
+    std::uint32_t line = 1;
+    std::uint32_t column = 1;
+
+    bool previous_was_CR = false; // '\r'
+
+    SourceLocation tokenLocation;
+    SourceLocation currentLocation() const;
+
     std::string src;
     std::vector<token> tokens;
     char advance(); //переміщує на наступний символ
@@ -36,7 +52,7 @@ class lexer {
     void addToken(tokenType type, std::string value);
 
     public:
-    std::vector<token> mainlexer(const std::string& source);
+    std::vector<token> mainlexer(const std::string& source, std::string source_name);
     std::vector<token> getFileLexer(const std::string& path);
    
 };

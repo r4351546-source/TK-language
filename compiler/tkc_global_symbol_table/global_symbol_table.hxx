@@ -13,7 +13,6 @@ namespace gst {
 };
 
 struct object {
-    gst::ObjectID id;
     types type;
     SourceLocation location; 
 };
@@ -23,6 +22,9 @@ class global_symbol_table_methods {
     std::map<gst::ObjectID, object> objects;
 
     public:
+    std::optional<SourceLocation> get_location(
+    gst::ObjectID id
+    ) const;
     void add_object(object obj);
     bool find_object(gst::ObjectID id); // If return true, object has in objects
     const std::optional<object> get_object(gst::ObjectID id);
