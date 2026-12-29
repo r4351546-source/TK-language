@@ -9,16 +9,17 @@
 **Location:** `compiler/tkc_frontend/{common,lexer,parser}/tests/`  
 **Framework:** CTest with custom lightweight standalone executables (no GoogleTest/Catch2 dependency).
 
-*(Note: there is no top-level `tests/` directory; all three test suites live inside their respective `tkc_frontend` subdirectories.)*
+The four test executables live in the frontend subdirectories.
 
 ## 2. Purpose and Responsibilities
 
-Verify token scanning of `lexer`, recursive `inc` expansion and missing-file handling of `SourceLoader`, and AST construction / syntax rejection of `parser`.
+Verify file, line and column tracking in `SourceLocation`, token scanning of `lexer`, recursive `inc` expansion and missing-file handling of `SourceLoader`, and AST construction / syntax rejection of `parser`.
 
 ## 3. Architecture
 
 | Test name (CTest) | Actual source file | Configured link target in CMake | Arguments |
 |---|---|---|---|
+| `source_location_test` | `compiler/tkc_frontend/common/tests/test_source_location.cxx` | Header only | *(none)* |
 | `source_loader_test` | `compiler/tkc_frontend/common/tests/test_source_loader.cxx` *(CMake has stale `common/source/tests/...`)* | `tkc_frontend` | `${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/source_loader` *(stale; actual: `common/tests/fixtures/source_loader`)* |
 | `lexer_test` | `compiler/tkc_frontend/lexer/tests/test_lexer.cxx` | `tkc_frontend` | *(none)* |
 | `parser_test` | `compiler/tkc_frontend/parser/tests/test_parser.cxx` | `tkc_parser` *(undefined target; should be `tkc_frontend`)* | *(none)* |
@@ -83,6 +84,14 @@ The following subsystems currently have **zero** tests:
 Each test executable defines its own `main()` and returns standard process exit codes for CTest.
 
 ## 6. Examples and Usage Scenarios
+
+Run the `SourceLocation` test independently of the compiler build.
+
+```sh
+cmake -S compiler/tkc_frontend/common/tests -B build/common-tests
+cmake --build build/common-tests
+ctest --test-dir build/common-tests --output-on-failure
+```
 
 Once build and compile defects are resolved, tests are run via:
 
