@@ -36,6 +36,8 @@ ${CMAKE_CURRENT_SOURCE_DIR}/../../include
 )
 
 if(BUILD_TESTING)
+    add_subdirectory(common/tests)
+
     # source loader test
     add_executable(source_loader_test
         common/source/tests/test_source_loader.cxx

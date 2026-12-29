@@ -9,16 +9,17 @@
 **Розташування:** `compiler/tkc_frontend/{common,lexer,parser}/tests/`  
 **Фреймворк:** CTest із власними легкими виконуваними файлами (без GoogleTest/Catch2).
 
-*(Примітка: кореневого каталогу `tests/` немає; усі три набори тестів знаходяться у відповідних підкаталогах `tkc_frontend`.)*
+Чотири тестові програми розміщено в підкаталогах `tkc_frontend`.
 
 ## 2. Призначення та відповідальності
 
-Перевіряти сканування токенів у `lexer`, рекурсивне розгортання `inc` та обробку відсутніх файлів у `SourceLoader`, а також побудову AST і відхилення некоректного синтаксису у `parser`.
+Перевіряти збереження назви файлу, рядка та стовпця в `SourceLocation`, сканування токенів у `lexer`, рекурсивне розгортання `inc` та обробку відсутніх файлів у `SourceLoader`, а також побудову AST і відхилення некоректного синтаксису у `parser`.
 
 ## 3. Архітектура
 
 | Назва тесту (CTest) | Фактичний файл | Ціль лінкування у CMake | Аргументи |
 |---|---|---|---|
+| `source_location_test` | `compiler/tkc_frontend/common/tests/test_source_location.cxx` | Лише заголовковий файл | *(немає)* |
 | `source_loader_test` | `compiler/tkc_frontend/common/tests/test_source_loader.cxx` *(у CMake застаріле `common/source/tests/...`)* | `tkc_frontend` | `${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/source_loader` *(застарілий; фактично: `common/tests/fixtures/source_loader`)* |
 | `lexer_test` | `compiler/tkc_frontend/lexer/tests/test_lexer.cxx` | `tkc_frontend` | *(немає)* |
 | `parser_test` | `compiler/tkc_frontend/parser/tests/test_parser.cxx` | `tkc_parser` *(невизначена ціль; має бути `tkc_frontend`)* | *(немає)* |
@@ -83,6 +84,14 @@
 Кожен тестовий виконуваний файл визначає власний `main()` і повертає стандартні коди завершення процесу для CTest.
 
 ## 6. Приклади та сценарії використання
+
+Тест `SourceLocation` можна запустити окремо від збірки компілятора.
+
+```sh
+cmake -S compiler/tkc_frontend/common/tests -B build/common-tests
+cmake --build build/common-tests
+ctest --test-dir build/common-tests --output-on-failure
+```
 
 Після виправлення дефектів збирання та компіляції тести запускаються через:
 
