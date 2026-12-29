@@ -22,7 +22,7 @@ void expectTokens(
     
     expected.push_back({tokenType::eof, ""});
 
-    const std::vector<token> actual = scanner.mainlexer(source);
+    const std::vector<token> actual = scanner.mainlexer(source, "test.tk");
     bool ok = true;
 
     if (actual.size() != expected.size()) {
@@ -225,6 +225,24 @@ int main() {
     expectTokens(scanner, "lexer reuse: identifier", "another_name",
         {{tokenType::IDENTIFIER, "another_name"}}
     );
+
+    {
+        lexer fresh;
+        bool ok = fresh.previous() == nullptr &&
+                  !fresh.check_previous(tokenType::IDENTIFIER) &&
+                  !fresh.check_previous("x");
+        fresh.mainlexer("int x", "test.tk");
+        ok = ok && fresh.previous() != nullptr &&
+             fresh.previous()->lexeme == "x" &&
+             fresh.check_previous(tokenType::IDENTIFIER) &&
+             fresh.check_previous("x") &&
+             !fresh.check_previous(tokenType::INTEGERTYPE);
+        lexer empty;
+        empty.mainlexer("", "test.tk");
+        ok = ok && empty.previous() == nullptr;
+        if (ok) { ++passed; std::cout << "[PASS] previous/check_previous\n"; }
+        else { ++failed; std::cerr << "[FAIL] previous/check_previous\n"; }
+    }
 
     std::cout << "\nResults: " << passed << " passed, "
               << failed << " failed.\n";

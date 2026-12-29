@@ -55,6 +55,25 @@ char lexer::peek() {
     return src[current];
 }
 
+const token* lexer::previous() const {
+    for (auto it = tokens.rbegin(); it != tokens.rend(); ++it) {
+        if (it->TokenType != tokenType::eof) {
+            return &*it;
+        }
+    }
+    return nullptr;
+}
+
+bool lexer::check_previous(tokenType type) const {
+    const token* prev = previous();
+    return prev != nullptr && prev->TokenType == type;
+}
+
+bool lexer::check_previous(std::string_view lexeme) const {
+    const token* prev = previous();
+    return prev != nullptr && prev->lexeme == lexeme;
+}
+
 void lexer::skipWhitespace() {
     while (
         current < src.size() &&
