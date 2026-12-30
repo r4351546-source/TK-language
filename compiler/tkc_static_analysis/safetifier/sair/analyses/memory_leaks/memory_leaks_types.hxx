@@ -2,7 +2,7 @@
 
 enum class mlresult {
     MEMORY_LEAK,
-    MAYBE_UAF,
+    MAYBE_MEMORY_LEAK,
     SAFE,
     UNKOWN
 };

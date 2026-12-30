@@ -12,7 +12,7 @@ uint64_t generate_id()
     return gen();
 }
 
-gst::ObjectID global_symbol_table_methods::add_object(object obj) {
+gor::ObjectID GOR::add_object(object obj) {
     uint64_t id = generate_id();
     auto find = objects.find(id);
     
@@ -27,7 +27,7 @@ return id;
 
 
 
-const std::optional<object> global_symbol_table_methods::get_object(gst::ObjectID id) {
+const std::optional<object> GOR::get_object(gor::ObjectID id) {
     auto it = objects.find(id);
 
     if (it == objects.end()) {
@@ -38,7 +38,7 @@ const std::optional<object> global_symbol_table_methods::get_object(gst::ObjectI
 }
 
 
-bool global_symbol_table_methods::find_object(gst::ObjectID id) {
+bool GOR::find_object(gor::ObjectID id) {
 auto it = objects.find(id);
 
 if(it == objects.end()) {
@@ -49,8 +49,8 @@ return true;
 }
 
 std::optional<SourceLocation>
-global_symbol_table_methods::get_location(
-    gst::ObjectID id
+GOR::get_location(
+    gor::ObjectID id
 ) const
 {
     auto it = objects.find(id);

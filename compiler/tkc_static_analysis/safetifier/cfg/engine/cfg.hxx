@@ -69,13 +69,3 @@ inline void cfg::worklist::push(blockId id) {
 inline bool cfg::worklist::empty() const {
     return queue.empty();
 }
-
-inline void cfg::worklist::push(blockId id) {
-    if (inQueue.insert(id).second) {
-        queue.push(id);
-    }
-}
-
-inline bool cfg::worklist::empty() const {
-    return queue.empty();
-}
