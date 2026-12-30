@@ -8,10 +8,6 @@
 class analyzeUAF {
     private:
     MemoryState& memory;
-    enum class messtype {
-        WARNING,
-        ERROR
-    };
 
     UAFResult analyzePointer(
         VariableId id,
