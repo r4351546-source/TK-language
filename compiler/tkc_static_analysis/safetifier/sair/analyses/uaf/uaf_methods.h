@@ -2,7 +2,7 @@
 #include "safetifier/sair/analyses/uaf/uaf_state.h"
 #include "safetifier/state/memory_state.h"
 #include "safetifier/cfg/engine/cfg.hxx"
-#include "ir/ir.hxx"
+#include "ir.hxx"
 #include <string>
 
 class analyzeUAF {

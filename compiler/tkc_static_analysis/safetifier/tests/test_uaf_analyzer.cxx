@@ -1,5 +1,5 @@
 
-#include "safetifier/sair/analyses/uaf/uaf_methods.h"
+#include "uaf_analysis.hxx"
 
 #include <cstdlib>
 #include <iostream>
