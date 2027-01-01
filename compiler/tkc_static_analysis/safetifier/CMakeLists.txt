@@ -8,6 +8,7 @@ add_library(tkc_safetifier STATIC
     
     # SAIR
     sair/analyses/uaf/uaf.cxx
+    sair/analyses/memory_leaks/methods.cxx
 )
 
 add_subdirectory(state)
