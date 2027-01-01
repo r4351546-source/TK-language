@@ -38,3 +38,53 @@ std::vector<AllocationId> ml_analyzer::collect_live_allocations(
     return result;
 }
 
+bool ml_analyzer::is_allocation_escaped(const AllocationInfo &allocation) const {
+    return allocation.escaped;
+}
+
+
+mlresults ml_analyzer::merge_results(
+    const std::vector<mlresult> &results
+) const {
+    bool has_leaks = false;
+    bool has_safes = false;
+    bool has_unknown = false;
+
+    for (const auto &result : results) {
+        switch (result) {
+            case mlresult::MEMORY_LEAK:
+            case mlresult::MAYBE_MEMORY_LEAK:
+                has_leaks = true;
+                break;
+
+            case mlresult::SAFE:
+                has_safes = true;
+                break;
+
+            case mlresult::UNKOWN:
+                has_unknown = true;
+                break;
+        }
+    }
+
+    if (has_leaks && has_safes && has_unknown)
+        return mlresults::HAVE_MEMORY_LEAKS_AND_SAFES_AND_UNKOWN;
+
+    if (has_leaks && has_safes)
+        return mlresults::HAVE_MEMORY_LEAKS_AND_SAFES;
+
+    if (has_leaks && has_unknown)
+        return mlresults::HAVE_MEMORY_LEAKS_AND_UNKOWN;
+
+    if (has_safes && has_unknown)
+        return mlresults::HAVE_SAFES_AND_UNKOWN;
+
+    if (has_leaks)
+        return mlresults::ALL_MEMORY_LEAKS;
+
+    if (has_safes)
+        return mlresults::ALL_SAFES;
+
+    return mlresults::ALL_UNKOWN;
+}
+

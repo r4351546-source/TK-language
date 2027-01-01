@@ -6,10 +6,7 @@
  * path: compiler/tkc_static_analysis/safetifier/sair/
  */
 
-#include "compiler/tkc_static_analysis/safetifier/sair/cfg/engine/cfg.hxx"
-#include "compiler/tkc_static_analysis/safetifier/sair/cfg/engine/edge.hxx"
-#include "compiler/tkc_static_analysis/safetifier/sair/cfg/analysis/cfg.h"
-#include "compiler/tkc_static_analysis/safetifier/sair/cfg/analysis/dataflow/solver/solver.hxx"
 #include "compiler/tkc_static_analysis/safetifier/sair/analyses/uaf/uaf_methods.h"
 #include "compiler/tkc_static_analysis/safetifier/sair/analyses/uaf/uaf_state.h"
-
+#include "compiler/tkc_static_analysis/safetifier/sair/analyses/memory_leaks/memory_leaks_types.hxx"
+#include "compiler/tkc_static_analysis/safetifier/sair/analyses/memory_leaks/analyzer.hxx"

@@ -47,6 +47,8 @@ struct AllocationInfo
     VariableId owner = 0;
 
     bool isHeap = true;
+
+    bool escaped = false;
 };
 
 struct PointerInfo
@@ -78,7 +80,8 @@ struct MemoryState
             id,
             AllocationState::LIVE,
             0,
-            true
+            true,
+            false
         }
     );
 
