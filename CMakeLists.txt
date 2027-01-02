@@ -12,7 +12,6 @@ add_subdirectory(compiler/tkc_frontend)
 add_subdirectory(compiler/tkc_ir_middleend)
 add_subdirectory(compiler/tkc_static_analysis/semantic)
 add_subdirectory(compiler/tkc_static_analysis/safetifier)
-add_subdirectory(compiler/tkc_frontend)
 add_subdirectory(compiler/tkc_diagnostics)
 add_subdirectory(compiler/tkc_global_object_register)
 
